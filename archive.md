@@ -43,7 +43,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #9 · 2026-12-08 · `—` · Docs
+### #9 · 2026-12-08 · `730b8d0` · Docs
 **Added project docs.**
 - `Decisions.md`: 17 decisions rebuilt from the commit history and code, plus 7 open questions (badge state, counter race, name sanitization, extension detection, etc.).
 - `changelog.md`: rolling list of the last 30 changes.
