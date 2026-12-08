@@ -1,0 +1,109 @@
+# Archive
+
+The **complete history** of FastImgDataset (One-Click Image Downloader). This file is never trimmed: [changelog.md](changelog.md) keeps only the last 30 changes, and everything stays here. For the reasons behind changes, see [Decisions.md](Decisions.md).
+
+## How to maintain
+
+- Add every change at the **top** of the History section, in the same push as the code.
+- Never delete or rewrite old entries. If one was wrong, add a correction entry.
+- Add a row to the Releases table when `manifest.json`'s `version` changes.
+
+---
+
+## Project summary
+
+| | |
+|---|---|
+| Name | One-Click Image Downloader (repo: `FastImgDataset`) |
+| What | Chrome extension (Manifest V3) that downloads an image on right-click, sorted into a per-class folder named after the Google search query |
+| Stack | Vanilla JavaScript, no build step, no dependencies |
+| Files | `manifest.json`, `background.js` (service worker), `content.js` (content script), `popup.html` / `popup.js` (settings), `assets/` (demo media) |
+| Permissions | `downloads`, `storage` |
+| Storage keys (`chrome.storage.local`) | `isActive`, `folderName`, `fileName`, `counters` |
+| Output | `<Chrome downloads>/<folder>/<base>_<NNN>.<ext>` |
+| License | MIT |
+| Started | 2026-03-21 |
+
+## Releases
+
+| Version | Date | Notes |
+|---|---|---|
+| 1.0 | 2026-03-21 | Set in the first commit; not bumped since (see Decisions Q-007). |
+
+## Timeline
+
+| Phase | Dates | Commits |
+|---|---|---|
+| Prototype | 2026-03-21 | 1 |
+| Dataset features | 2026-03-24 | 4 |
+| Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
+| Project docs | 2026-12-08 | 1 |
+
+---
+
+## History
+
+### #9 · 2026-12-08 · `—` · Docs
+**Added project docs.**
+- `Decisions.md`: 17 decisions rebuilt from the commit history and code, plus 7 open questions (badge state, counter race, name sanitization, extension detection, etc.).
+- `changelog.md`: rolling list of the last 30 changes.
+- `archive.md`: this file, the full history.
+- `tests.md`: static checks and a manual smoke test to run before every push.
+- No code changed. Decision: D-017.
+
+### #8 · 2026-10-27 22:21 +0100 · `8120918` · Docs
+**Add demo video and link it from README.**
+- Added `assets/demo.mp4` (≈3.8 MB, 22 s) and `assets/demo.jpg` (poster, ≈240 KB).
+- The README top shows the poster image, which links to the video on GitHub.
+- Co-authored with Claude Sonnet 5.5.
+
+### #7 · 2026-09-20 14:00 +0200 · `db11e3b` · Docs
+**Update README to clarify download path and settings for Chrome.**
+- The extension cannot pick an arbitrary path, only a subfolder under Chrome's download location.
+- Users should turn off "Ask where to save each file" in `chrome://settings/downloads`.
+
+### #6 · 2026-09-20 13:57 +0200 · `6fe6fe2` · Docs
+**Add LICENSE and README.**
+- MIT license, © 2026 Atilla Ersezen.
+- README: badges, purpose, features, installation (Load unpacked), usage, how it works, permissions.
+
+### #5 · 2026-03-24 13:50 +0100 · `38eb0f6` · Added / Changed
+**Added reset counter button.**
+- Replaced timestamp naming with a per-base-name counter stored in `chrome.storage.local.counters`, padded to 3 digits: `folder/base_001.jpg`.
+- Popup: added a red **Reset All Counters** button; it asks for confirmation, then sets `counters: {}`. The status line shows "Counters reset to 001!".
+- Fallback folder `Unsorted` → `unsorted`.
+- Popup styles reworked (shared button style, save/reset colors).
+- Decisions: D-012, D-013; D-011 superseded.
+
+### #4 · 2026-03-24 13:42 +0100 · `c57d2fe` · Added
+**Added manual image name setting with name_timestamp.**
+- Popup: added a **Custom Filename** field ("If blank, uses Search Query + Counter").
+- Background: base name = manual filename, else the sanitized query, else `image`.
+- Filename = `<base>_<unix seconds><ext>`; the code comment says timestamps are "Crucial for CV datasets" for uniqueness.
+- Extension parsed from the URL (≤ 4 chars after the last `.`), else `.jpg`. The old "keep the original filename from the URL" logic was dropped.
+- Decisions: D-010, D-011, D-014.
+
+### #3 · 2026-03-24 13:36 +0100 · `03cc821` · Added / Removed
+**Automatic subfolder from the search query; folder name sanitization.**
+- Content script: new `getGoogleSearchQuery()` reads `input[name="q"]`, falling back to the URL's `?q=`, and sends it with the download message.
+- Background: folder = manual folder, else the query lowercased with whitespace → `_`, else `Unsorted`. Filename = original name from the URL path; `data:` thumbnails get `img_<ms>.jpg`.
+- Removed: the `onInstalled` handler (defaults `isActive: false`, `folderName: 'QuickSaves'`, OFF badge).
+- Removed: CSS `background-image` detection in `findImageUrl`.
+- Popup placeholder updated for auto-folder.
+- Commit message rationale: the class label is assumed to equal the search query; sanitizing makes names friendly to classification tools.
+- Decisions: D-006, D-007, D-008, D-009.
+
+### #2 · 2026-03-24 13:27 +0100 · `cb1e375` · Added / Changed
+**Added custom subdirectory feature.**
+- New `popup.html` / `popup.js`: **Enable Downloader** checkbox, **Download Subfolder** field, **Save Settings** button. Saving updates the ON/OFF badge.
+- `manifest.json`: the action now opens the popup (`default_popup`); title changed to "Downloader Settings".
+- Removed the toggle-on-icon-click handler.
+- Background: files saved to `<folder>/<original filename>` (fallback `quick_save_image.jpg`). Default folder `QuickSaves` set on install.
+- Decision: D-005.
+
+### #1 · 2026-03-21 01:14 +0100 · `427279e` · Added
+**Init commit.**
+- `manifest.json`: MV3, name "One-Click Image Downloader", version 1.0, permissions `downloads` + `storage`, content script on `<all_urls>`, action title "Toggle Quick Downloader".
+- `background.js`: on install sets `isActive: false` and the OFF badge. Clicking the icon toggles `isActive` and the badge (green ON / grey OFF). Downloads with `saveAs: false`.
+- `content.js`: capture-phase `contextmenu` listener. When active, finds the image (direct `<img>`, then `<img>` in the parent for overlays, then CSS `background-image`), blocks the menu and page handlers, and messages the background.
+- Decisions: D-001, D-002, D-003, D-004, D-015.

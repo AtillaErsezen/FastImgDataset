@@ -1,0 +1,193 @@
+# Decisions
+
+Product and technical decisions for **One-Click Image Downloader** (FastImgDataset), the Chrome extension for building image-classification datasets from Google Images.
+
+## How to use this file
+
+- Add a new entry when a product or design choice is made, or when an earlier one changes.
+- Never delete an entry. If a decision is reversed, set its status to **Superseded by D-xxx** and add a new entry.
+- Each entry has: date, status, the decision, why, and what it led to.
+- **Source** says where the reasoning comes from: `commit` (written in a commit message or code comment) or `inferred` (rebuilt from the code when this file was created on 2026-12-08; confirm or correct it).
+
+Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
+
+---
+
+## Index
+
+| ID | Decision | Status | Date |
+|---|---|---|---|
+| D-001 | Plain Manifest V3 Chrome extension, vanilla JS, no build step | Accepted | 2026-03-21 |
+| D-002 | Download on right-click, intercepted in the capture phase | Accepted | 2026-03-21 |
+| D-003 | Skip the Save As dialog; save under Chrome's download folder | Accepted | 2026-03-21 |
+| D-004 | Off by default, explicit on/off toggle with ON/OFF badge | Accepted | 2026-03-21 |
+| D-005 | Settings popup replaces toggle-on-icon-click | Accepted | 2026-03-24 |
+| D-006 | Google search query is the class label (auto folder) | Accepted | 2026-03-24 |
+| D-007 | Sanitize auto names: lowercase, whitespace → `_` | Accepted | 2026-03-24 |
+| D-008 | Drop the `QuickSaves` default folder; fall back to `unsorted` | Accepted | 2026-03-24 |
+| D-009 | Drop CSS `background-image` detection | Accepted | 2026-03-24 |
+| D-010 | Manual folder / filename settings win over auto names | Accepted | 2026-03-24 |
+| D-011 | Name files with a Unix timestamp | Superseded by D-012 | 2026-03-24 |
+| D-012 | Name files with a zero-padded per-class counter | Accepted | 2026-03-24 |
+| D-013 | Counters can be reset from the popup, with a confirm | Accepted | 2026-03-24 |
+| D-014 | File extension taken from the URL, default `.jpg` | Accepted | 2026-03-24 |
+| D-015 | Content script runs on all URLs | Accepted | 2026-03-21 |
+| D-016 | MIT license, README, demo video | Accepted | 2026-09-20 |
+| D-017 | Keep project docs: Decisions, changelog, archive, tests | Accepted | 2026-12-08 |
+
+---
+
+## D-001 — Plain Manifest V3 Chrome extension, vanilla JS, no build step
+
+- **Date:** 2026-03-21 (`427279e`)
+- **Status:** Accepted
+- **Decision:** Ship as an unpacked Manifest V3 extension: `manifest.json`, a background service worker, one content script, and a popup. No bundler, no dependencies, no `package.json`.
+- **Why:** The tool is small, and "Load unpacked" from a cloned folder is the whole install. MV3 is the only manifest version Chrome still accepts. *(inferred)*
+- **Consequences:** No automated test harness exists yet; see [tests.md](tests.md). Permissions are limited to `downloads` and `storage`.
+
+## D-002 — Download on right-click, intercepted in the capture phase
+
+- **Date:** 2026-03-21 (`427279e`)
+- **Status:** Accepted
+- **Decision:** While active, a right-click on an image downloads it straight away. The `contextmenu` listener is registered with `capture: true` and calls `preventDefault()` + `stopPropagation()`.
+- **Why:** One action per image is the point of the product. Capture phase runs before Google's own scripts, which otherwise override the click. *(commit: code comment "intercepts the click BEFORE the website's JS does")*
+- **Consequences:** While the extension is on, the browser's normal right-click menu is gone on images on every site (see D-015). Users must turn it off to use the menu.
+
+## D-003 — Skip the Save As dialog; save under Chrome's download folder
+
+- **Date:** 2026-03-21 (`427279e`), clarified in README 2026-09-20 (`db11e3b`)
+- **Status:** Accepted
+- **Decision:** Call `chrome.downloads.download` with `saveAs: false` and a relative `filename` (`<folder>/<name>`).
+- **Why:** The dialog is the slow part of building a dataset by hand. *(commit)* The downloads API cannot write outside Chrome's download root, so only a subfolder can be chosen. *(README)*
+- **Consequences:** Users must turn off **Ask where to save each file** in `chrome://settings/downloads`, or Chrome still prompts. Documented in the README.
+
+## D-004 — Off by default, explicit on/off toggle with ON/OFF badge
+
+- **Date:** 2026-03-21 (`427279e`)
+- **Status:** Accepted
+- **Decision:** The downloader starts off. The user turns it on; the toolbar badge shows `ON` (green) or `OFF` (grey).
+- **Why:** Hijacking right-click everywhere would be surprising when the user is not collecting data. *(inferred)*
+- **Consequences:** The install-time `onInstalled` handler that set `isActive: false` and the `OFF` badge was removed in `03cc821`. Today the badge only appears after the first **Save Settings** and is not restored when the browser restarts. See open question Q-001.
+
+## D-005 — Settings popup replaces toggle-on-icon-click
+
+- **Date:** 2026-03-24 (`cb1e375`)
+- **Status:** Accepted
+- **Decision:** Clicking the toolbar icon opens a popup (`popup.html`) instead of flipping the on/off state. The toggle, folder and filename fields, and counter reset all live there.
+- **Why:** The new subfolder setting needed a place to be typed in; a popup holds all settings together. *(inferred from commit "Added custom subdirectory feature")*
+- **Consequences:** Turning the downloader on or off takes two steps: tick the box, then **Save Settings**. See Q-002.
+
+## D-006 — Google search query is the class label (auto folder)
+
+- **Date:** 2026-03-24 (`03cc821`)
+- **Status:** Accepted
+- **Decision:** When no manual folder is set, the subfolder is the current Google search query, read from `input[name="q"]` or the URL's `?q=`.
+- **Why:** "Assuming the class label would be the same as the user search query" — one search per class gives one folder per class, which is the layout classification tools expect. *(commit)*
+- **Consequences:** Datasets come out as `<class>/<class>_001.jpg`, ready for folder-per-class loaders (e.g. `ImageFolder`).
+
+## D-007 — Sanitize auto names: lowercase, whitespace → `_`
+
+- **Date:** 2026-03-24 (`03cc821`)
+- **Status:** Accepted
+- **Decision:** Auto-derived folder and file names are lowercased and runs of whitespace become `_` (`Golden Retriever` → `golden_retriever`).
+- **Why:** "for classification tool friendliness". *(commit)*
+- **Consequences:** Only whitespace is replaced. Characters like `/ : * ? " < > |` pass through, and manual names are only trimmed. See Q-004.
+
+## D-008 — Drop the `QuickSaves` default folder; fall back to `unsorted`
+
+- **Date:** 2026-03-24 (`cb1e375` added it, `03cc821` removed it; casing changed in `38eb0f6`)
+- **Status:** Accepted
+- **Decision:** No preset folder. If there is no manual folder and no search query, files go to `unsorted/` (was `Unsorted/` until `38eb0f6`). With no query the base filename is `image`.
+- **Why:** A preset folder name would always win over the auto folder from D-006. Lowercase matches the D-007 naming style. *(inferred)*
+
+## D-009 — Drop CSS `background-image` detection
+
+- **Date:** 2026-03-24 (`03cc821`)
+- **Status:** Accepted
+- **Decision:** Image lookup only checks the clicked `<img>`, then the first `<img>` inside the clicked element's parent. The original third check (computed `background-image`) was removed.
+- **Why:** Google Images results are `<img>` elements, sometimes under an overlay; the parent lookup covers that. *(inferred)*
+- **Consequences:** Images drawn only as CSS backgrounds are not downloaded; the normal context menu shows instead.
+
+## D-010 — Manual folder / filename settings win over auto names
+
+- **Date:** 2026-03-24 (`cb1e375` folder, `c57d2fe` filename)
+- **Status:** Accepted
+- **Decision:** A non-empty **Download Subfolder** or **Custom Filename** in the popup is used as-is; each blank field falls back to the search query independently.
+- **Why:** Lets users override the label when the search query is not the class name they want. *(commit / README)*
+
+## D-011 — Name files with a Unix timestamp
+
+- **Date:** 2026-03-24 (`c57d2fe`)
+- **Status:** Superseded by D-012 (`38eb0f6`, same day)
+- **Decision:** `<base>_<unix seconds><ext>`.
+- **Why:** "Add a timestamp for uniqueness (Crucial for CV datasets)". *(commit: code comment)*
+- **Why it was replaced:** Second-resolution timestamps collide on fast clicks and are hard to read or count. *(inferred)*
+
+## D-012 — Name files with a zero-padded per-class counter
+
+- **Date:** 2026-03-24 (`38eb0f6`)
+- **Status:** Accepted
+- **Decision:** `<folder>/<base>_<NNN><ext>`, where `NNN` is a counter padded to 3 digits and stored per **base name** in `chrome.storage.local` (`counters` map).
+- **Why:** "We track counts per baseName so different classes have their own numbering". *(commit: code comment)* Sorted, readable names that show how many examples a class has. *(inferred)*
+- **Consequences:**
+  - The counter is keyed by base filename, not folder, so the same manual filename shared across folders shares one count.
+  - Past 999 the number is 4 digits (`_1000`), so plain alphabetical sort breaks there.
+  - Read-then-write on storage is not atomic; see Q-003.
+
+## D-013 — Counters can be reset from the popup, with a confirm
+
+- **Date:** 2026-03-24 (`38eb0f6`)
+- **Status:** Accepted
+- **Decision:** **Reset All Counters** clears every class's counter after a `confirm()` prompt. There is no per-class reset.
+- **Why:** "so the user can reset the counter whenever they see fit". *(commit)*
+- **Consequences:** After a reset, new downloads reuse `_001`; Chrome renames rather than overwrites (`_001 (1).jpg`) if the old file is still there.
+
+## D-014 — File extension taken from the URL, default `.jpg`
+
+- **Date:** 2026-03-24 (`c57d2fe`)
+- **Status:** Accepted
+- **Decision:** Take the text after the URL's last `.` (minus query/hash) if it is 4 characters or fewer; otherwise use `.jpg`. `data:` URLs always get `.jpg`.
+- **Why:** Google thumbnails often have no extension and most are JPEG. *(inferred)*
+- **Consequences:** A `data:image/png` thumbnail is saved as `.jpg`. Short hosts can yield a bad extension (`https://x.co/a` → `.co/a`). See Q-005.
+
+## D-015 — Content script runs on all URLs
+
+- **Date:** 2026-03-21 (`427279e`)
+- **Status:** Accepted
+- **Decision:** `content.js` matches `<all_urls>`, not just Google.
+- **Why:** Works on any site with images; the query lookup falls back to `unsorted` elsewhere. *(inferred)*
+- **Consequences:** When on, right-click on images is taken over on every site. Sites with their own `q` search box (e.g. Bing) also feed the auto folder.
+
+## D-016 — MIT license, README, demo video
+
+- **Date:** 2026-09-20 (`6fe6fe2`, `db11e3b`), 2026-10-27 (`8120918`)
+- **Status:** Accepted
+- **Decision:** Publish under MIT. README covers install, usage, download-path limits and permissions. A 22 s demo video and poster image live in `assets/`.
+- **Why:** Make the project usable and understandable by others. *(inferred)*
+
+## D-017 — Keep project docs: Decisions, changelog, archive, tests
+
+- **Date:** 2026-12-08
+- **Status:** Accepted
+- **Decision:** Keep four maintained docs at the repo root:
+  - `Decisions.md` (this file)
+  - `changelog.md`: the last 30 changes, newest first
+  - `archive.md`: the full history, never trimmed
+  - `tests.md`: checks to run before every push
+- **Why:** Record why things were built this way, and give a repeatable pre-push check while there is no automated test suite.
+
+---
+
+## Open questions
+
+Known gaps found while writing this file. Each needs a decision; when one is made, add a D-entry and link it here.
+
+| ID | Question | Notes |
+|---|---|---|
+| Q-001 | Restore the badge on install / browser start? | `onInstalled` was removed in `03cc821`; there is no `onStartup`. The badge is blank until the first Save, and blank again after restart even if `isActive` is true. |
+| Q-002 | Apply the on/off checkbox immediately? | Today it only takes effect after **Save Settings**. |
+| Q-003 | Make counter increments safe under rapid clicks? | Two right-clicks before `storage.set` finishes read the same count. Chrome then uniquifies (`_004 (1).jpg`) instead of producing `_005`. |
+| Q-004 | Sanitize every name fully? | Strip or replace `/ \ : * ? " < > |` in the query and manual fields. A query with `/` currently creates nested folders; other characters make the download fail. |
+| Q-005 | Better extension detection? | Use the response MIME type or the `data:` header, and only accept known image extensions. |
+| Q-006 | Limit the content script to Google Images? | Trade-off: works anywhere vs. hijacking right-click on every site while on. |
+| Q-007 | Version bumps? | `manifest.json` has been `1.0` since the first commit. |

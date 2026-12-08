@@ -1,0 +1,87 @@
+# Tests
+
+Checks to run **before every push**. The project has no automated test suite yet (see [Decisions.md](Decisions.md) D-001), so this is a short static check plus a manual smoke test in Chrome.
+
+| When you changed… | Run |
+|---|---|
+| Only docs (`*.md`, `assets/`) | §1 and §4 |
+| Any `.js`, `.html` or `manifest.json` | §1, §2 and §4 (≈5 min) |
+| Naming, counter or download logic (`background.js`) | §1, §2, §3 and §4 |
+
+---
+
+## 1. Static checks (≈10 s)
+
+Run from the repo root. Every command must finish without errors.
+
+```bash
+for f in background.js content.js popup.js; do node --check "$f" || exit 1; done && echo "JS syntax OK"
+```
+
+```bash
+python3 -m json.tool manifest.json > /dev/null && echo "manifest.json OK"
+```
+
+```bash
+git status --short
+```
+
+- [ ] JS syntax OK
+- [ ] `manifest.json` is valid JSON
+- [ ] `git status` shows only the files you meant to change. No `.DS_Store`, downloaded test images or secrets.
+- [ ] No leftover `console.log` / `debugger` you didn't mean to ship: `grep -n "console.log\|debugger" *.js`
+
+## 2. Smoke test in Chrome (≈5 min)
+
+### Setup
+
+1. Open `chrome://extensions`, turn on **Developer mode**, then **Load unpacked** this folder. If it is already loaded, click the reload ↻ icon on its card.
+2. The card must show **no "Errors" button**. Click **service worker** → Console; it should be empty.
+3. In `chrome://settings/downloads`, turn **Ask where to save each file** off.
+4. Open the popup, leave both text fields blank, and click **Reset All Counters** → OK.
+
+### Cases
+
+| # | Steps | Expected |
+|---|---|---|
+| S1 | Popup: untick **Enable Downloader** → Save. On Google Images, right-click an image. | Normal context menu shows. Nothing downloads. Badge `OFF` (grey). |
+| S2 | Popup: tick **Enable Downloader** → Save. | "Saved successfully!" (green) for 2 s. Badge `ON` (green). |
+| S3 | Search `Golden Retriever` on Google Images. Right-click 3 results, one at a time. | No menu, no dialog. Three files: `golden_retriever/golden_retriever_001.<ext>`, `_002`, `_003`. |
+| S4 | Search `cat`. Right-click 1 result. | `cat/cat_001.<ext>`. Numbering is separate per class. |
+| S5 | Back to `golden retriever`. Right-click 1 result. | `golden_retriever_004`: the counter continued. |
+| S6 | Popup: **Download Subfolder** `pets`, **Custom Filename** blank → Save. Right-click on the `cat` search. | `pets/cat_002.<ext>` |
+| S7 | Popup: **Custom Filename** `kitty` → Save. Right-click. | `pets/kitty_001.<ext>` |
+| S8 | Clear both fields → Save. Open a page with no `q` (e.g. `https://en.wikipedia.org/wiki/Cat`). Right-click an image. | `unsorted/image_001.<ext>` |
+| S9 | Popup: **Reset All Counters** → **Cancel**. | Nothing changes. Next `cat` download continues the count. |
+| S10 | Popup: **Reset All Counters** → **OK**. | "Counters reset to 001!" (red). Next download is `_001` again; if that file exists, Chrome saves `_001 (1)`. |
+| S11 | Close and reopen the popup. | The checkbox and both fields show the saved values. |
+| S12 | Enabled. Right-click on text or a link (not an image). | Normal context menu shows. |
+
+Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
+
+- [ ] S1–S12 pass
+- [ ] Service worker console and page console have no new errors
+
+## 3. Naming and counter edge cases
+
+Run these when you touch naming, counters or extension detection. Rows marked **known issue** fail today on purpose and are tracked in Decisions.md. If you fix one, change its row to the new expected result and log the change.
+
+| # | Steps | Expected today |
+|---|---|---|
+| E1 | Search `  red   apple  ` (extra spaces). Right-click. | `red_apple/red_apple_001`: trimmed, spaces collapsed to one `_`. |
+| E2 | Search `RED Apple`. | Same folder as E1 (lowercased). |
+| E3 | A `.png` or `.webp` image with a direct URL (open the full-size preview, then right-click). | Extension kept (`.png` / `.webp`). |
+| E4 | A Google thumbnail (`encrypted-tbn0.gstatic.com/images?q=…` or a `data:` URL). | Saved as `.jpg`. |
+| E5 | Right-click 5 images as fast as possible. | **Known issue Q-003:** some files may end up `_00N (1).jpg` instead of each getting a new number. |
+| E6 | Search `cats/dogs`. Right-click. | **Known issue Q-004:** creates nested `cats/dogs/` folders. |
+| E7 | Search `what is a cat?`. Right-click. | **Known issue Q-004:** the download fails (invalid filename) and shows as failed in `chrome://downloads`. |
+| E8 | Fully quit and restart Chrome with the downloader enabled. | **Known issue Q-001:** badge is blank. Right-click download still works. |
+
+## 4. Docs check
+
+- [ ] Added an entry at the top of [changelog.md](changelog.md); if it now has more than 30 entries, removed the oldest. Updated the "Entries: N / 30" count.
+- [ ] Added the same entry at the top of [archive.md](archive.md).
+- [ ] Any product or behaviour change has an entry in [Decisions.md](Decisions.md). Any open question it answers is updated.
+- [ ] README still matches the behaviour (features, usage, file naming).
+- [ ] If the release changes, bumped `version` in `manifest.json` and added a row to the Releases table in `archive.md`.
+- [ ] After committing: replaced `—` with the commit hash in `changelog.md` and `archive.md`.
