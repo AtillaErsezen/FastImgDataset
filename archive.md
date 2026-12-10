@@ -44,7 +44,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #12 · 2026-12-10 · `—` · Fixed
+### #12 · 2026-12-10 · `5c9b304` · Fixed
 **Fixed the Enable Downloader toggle and settings being lost when the popup closes.**
 - Reported: the toggle "doesn't work" after loading the unpacked extension in developer mode, and is not saved when the popup closes.
 - `popup.html`: the "Enable Downloader" label now has `for="isActive"`; before, clicking the text did nothing.
