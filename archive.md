@@ -45,7 +45,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #13 · 2026-12-10 · `—` · Added
+### #13 · 2026-12-10 · `fcd4843` · Added
 **Added dataset analysis script.**
 - Asked for: code showing each class's item count and the distribution. It had never been written; the user chose a script that scans the folder over a popup panel.
 - `analyze_dataset.py <folder>`: one class per subfolder with images; counts image files only (`.jpg .jpeg .png .gif .webp .bmp .avif .tif .tiff .jfif .svg`, any case), skips hidden folders. Prints count, share and a 30-wide bar per class (largest first), then min, max, mean and the max/min imbalance ratio, and Chrome `name (1).ext` duplicates per class.
