@@ -58,6 +58,8 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-031 | No Save button; every popup change confirms it saved | Accepted | 2026-12-11 |
 | D-032 | Analysis page reads the download folder itself, no picker | Accepted | 2026-12-11 |
 | D-033 | Delete downloads that turn out to be error pages | Accepted | 2026-12-11 |
+| D-034 | Store "off" on first install, never over a stored choice | Accepted | 2026-12-11 |
+| D-035 | Popup reminds users to refresh the page | Accepted | 2026-12-11 |
 
 ---
 
@@ -91,7 +93,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** The downloader starts off. The user turns it on; the toolbar badge shows `ON` (green) or `OFF` (grey).
 - **Why:** Hijacking right-click everywhere would be surprising when the user is not collecting data. *(inferred)*
-- **Consequences:** The install-time `onInstalled` handler that set `isActive: false` and the `OFF` badge was removed in `03cc821`. The badge then only appeared after the first **Save Settings** and was blank after a browser restart, until D-019.
+- **Consequences:** The install-time `onInstalled` handler that set `isActive: false` and the `OFF` badge was removed in `03cc821`. The badge then only appeared after the first **Save Settings** and was blank after a browser restart, until D-019. Off was only implied by a missing setting until D-034 stored it.
 
 ## D-005 — Settings popup replaces toggle-on-icon-click
 
@@ -321,6 +323,20 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** When one of the extension's downloads completes empty or with a `text/*` type, `background.js` deletes the file, removes it from the download list and gives its number back.
 - **Why:** Testing with a real download folder showed that a server answering with an error page leaves `name_003.html` in the class folder (Chrome renames it to `.html`) and uses up a number. Product goal: every saved file is a real image.
+
+## D-034 — Store "off" on first install, never over a stored choice
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Decision:** On `runtime.onInstalled`, `background.js` sets `isActive: false` only if no value is stored yet, then sets the badge.
+- **Why:** The user asked for the downloader to be off on first install. It already behaved as off (a missing value reads as false), but nothing stored it. Checking for a stored value instead of `reason === 'install'`: testing showed Chrome reports `install` on every launch for extensions loaded with `--load-extension`, which would have switched the user's choice off at each start.
+
+## D-035 — Popup reminds users to refresh the page
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Decision:** Under **Enable Downloader** the popup always shows: "Right-click not downloading? Refresh the page. Pages opened before you installed or reloaded the extension need one refresh."
+- **Why:** The user thought the downloader had stopped working; the page just hadn't been refreshed after a reload (see D-020). Chrome only adds the extension to pages loaded after it, and the extension can't detect from the popup which tabs are stale without the `tabs`/`scripting` permissions.
 
 ---
 

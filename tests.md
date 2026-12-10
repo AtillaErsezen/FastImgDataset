@@ -77,10 +77,12 @@ git status --short
 | S20 | Search `tiger`. Type `lion` in the search box but don't press Enter. Right-click a result. | Saved under `tiger/`: the class comes from the search you see, not the box. |
 | S21 | On a page whose address has no `q` but has a search box (e.g. a site's own search after editing the address), right-click an image. | The class comes from the search box. |
 | S22 | Right-click an image whose server answers with an error page instead of the image (some sites block direct downloads; open the full-size preview first). | No `.html` file is left in the class folder, and the next image reuses the number. |
+| S23 | Remove the extension in `chrome://extensions`, then **Load unpacked** it again (a first install). Open the popup; right-click an image on a refreshed page. | Box unticked, badge `OFF`, normal context menu. Turn it on, restart Chrome: still on, badge `ON`. |
+| S24 | Open the popup. | Under **Enable Downloader**: "Right-click not downloading? Refresh the page. …" |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S22 pass
+- [ ] S1–S24 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases

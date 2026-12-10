@@ -18,9 +18,12 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 18 / 30
+Entries: 19 / 30
 
 ---
+
+### 2026-12-11 · `—` · Changed
+The downloader stores "off" on first install (a stored choice is never overwritten), and the popup reminds you to refresh the page if right-click doesn't download. `background.js`, `popup.html`, README; tests S23, S24 (D-034, D-035).
 
 ### 2026-12-11 · `382d1e1` · Changed / Fixed
 Analysis page needs no folder picker: it finds the download folder from the extension's downloads and reads the class folders from disk. Popup has no Save button; each change shows it saved (and `·` displays correctly). Error-page downloads are deleted and their number reused. `analyze.html`, `analyze.js`, `popup.html`, `popup.js`, `background.js`, README; tests S2, S14, S18, S22 (D-031 to D-033).

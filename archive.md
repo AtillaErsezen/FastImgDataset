@@ -46,6 +46,15 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
+### #19 · 2026-12-11 · `—` · Changed
+**Off on first install; refresh reminder in the popup.**
+- Asked for: downloader off by default on first install, and a note to refresh the page (the user had thought the downloader stopped working; the page just needed a refresh).
+- Checked first: a fresh install was already off in practice (box unticked, badge `OFF`, right-click not taken over) but no value was stored.
+- `background.js`: `onInstalled` stores `isActive: false` when nothing is stored, then sets the badge. A first try keyed on `reason === 'install'` switched the downloader off after every browser restart in testing, because Chrome reports `install` on each launch for `--load-extension`.
+- `popup.html`: grey hint under the checkbox.
+- Checked in Chromium: fresh install stores off, badge `OFF`, box unticked, right-click left alone; after turning it on and restarting, still on with badge `ON`; hint shown. The previous commit lacks the hint and the stored value. The 27-case suite and the end-to-end download/analysis test still pass.
+- Decisions D-034, D-035.
+
 ### #18 · 2026-12-11 · `382d1e1` · Changed / Fixed
 **Analysis without a folder picker; popup without a Save button.**
 - Reported: "Couldn't open the folder: window.showDirectoryPicker is not a function"; the user asked to use the browser's download path instead, and for the Enable Downloader checkbox not to need Save Settings.

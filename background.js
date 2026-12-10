@@ -3,7 +3,13 @@ function updateBadge(on) {
     chrome.action.setBadgeBackgroundColor({ color: on ? '#0a0' : '#888' });
 }
 const restoreBadge = () => chrome.storage.local.get('isActive', (res) => updateBadge(!!res.isActive));
-chrome.runtime.onInstalled.addListener(restoreBadge);
+// Off on first install. Only when no choice is stored yet: Chrome reports "install" again for
+// extensions loaded with --load-extension on every launch, and that must not switch the user's choice off
+chrome.runtime.onInstalled.addListener(async () => {
+    const { isActive } = await chrome.storage.local.get('isActive');
+    if (isActive === undefined) await chrome.storage.local.set({ isActive: false });
+    restoreBadge();
+});
 chrome.runtime.onStartup.addListener(restoreBadge);
 chrome.storage.onChanged.addListener((changes) => {
     if (changes.isActive) updateBadge(!!changes.isActive.newValue);

@@ -23,7 +23,7 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 - **No placeholders** — thumbnails that haven't loaded yet are skipped (the normal menu shows), so no empty images get into the dataset
 - **Manual overrides** — set a custom subfolder and/or filename from the popup when you don't want the search query used
 - **Counter reset** — reset all numbering back to `001` from the popup
-- **On/off toggle** — enable only when you want it; badge shows ON/OFF at a glance
+- **On/off toggle** — off when first installed; enable only when you want it. The badge shows ON/OFF at a glance, and your choice is kept across restarts and reloads
 
 ## Installation
 
@@ -35,7 +35,7 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 
 ## Usage
 
-1. Click the extension icon and check **Enable Downloader**
+1. Click the extension icon and check **Enable Downloader** (it starts off). If right-click doesn't download, refresh the page: the popup reminds you too
 2. Optionally set a custom **Download Subfolder** or **Custom Filename**; leave either blank to auto-derive it from your search query
    Every change saves itself (the popup says "saved"), so there is no Save button; just close the popup
 3. Go to [Google Images](https://images.google.com), search for a class (e.g. `golden retriever`), and right-click any result to download it instantly

@@ -15,23 +15,21 @@ The tests from [tests.md](tests.md) that cover **the change being worked on now*
 
 ## Current change
 
-**2026-12-11 · Changed / Fixed:** analysis page reads the download folder itself (no picker); popup has no Save button and confirms each change; error-page downloads are deleted. `analyze.html`, `analyze.js`, `popup.html`, `popup.js`, `background.js` (D-031 to D-033).
+**2026-12-11 · Changed:** off stored on first install, never over a stored choice; refresh reminder in the popup. `background.js`, `popup.html` (D-034, D-035).
 
 | Test | Why |
 |---|---|
 | [§1 Static checks](tests.md#1-static-checks-10-s) | Every push |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S2, S11, S13, S14 | Popup saving and messages changed |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S18 | Analysis page rewritten |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S16, S22 | Download completion handling changed |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S1–S21, [§3](tests.md#3-naming-and-counter-edge-cases) E1–E10 | Regression: `background.js` changed |
+| [§2](tests.md#2-smoke-test-in-chrome-5-min) S23 | The fix: first install off, choice kept after restart |
+| [§2](tests.md#2-smoke-test-in-chrome-5-min) S24 | The new hint |
+| [§2](tests.md#2-smoke-test-in-chrome-5-min) S1, S2, S11, [§3](tests.md#3-naming-and-counter-edge-cases) E8 | On/off state and badge |
 | [§4 Docs check](tests.md#4-docs-check) | README, Decisions and logs changed |
 
 Automated runs (Chromium 1248, extension loaded unpacked):
-- Browser suite (Playwright, local test pages): **27 / 27 pass**.
-- End to end with a real download folder: page lines equal `analyze_dataset.py`; error page removed and its number reused; Refresh; file-access message; popup messages. **Pass.**
-- Python: 3 / 3 unit tests.
+- Install test: fresh install off (stored value, badge, box, right-click); on after restart; hint shown. **Pass.**
+- Browser suite: **27 / 27 pass**. End-to-end download and analysis test: **pass**.
 
 - [x] §1 Static checks
-- [x] S1–S16, S18–S22, E1, E2, E4–E10 (automated), plus an overlay case standing in for S17
-- [ ] In your Chrome: S15, S17 on real Google Images, S18 on your real download folder, E3
+- [x] S1, S2, S11, S23 (restart part), S24, E8 (automated)
+- [ ] S23 in your Chrome: Remove, then Load unpacked again
 - [x] §4 Docs check

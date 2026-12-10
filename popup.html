@@ -27,7 +27,13 @@
         .toggle-row {
             display: flex;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 4px;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #666;
+            margin: 0 0 15px;
         }
 
         .toggle-row input {
@@ -74,6 +80,8 @@
         <input type="checkbox" id="isActive">
         <label for="isActive" style="margin: 0;">Enable Downloader</label>
     </div>
+    <p class="hint" id="refreshHint">Right-click not downloading? Refresh the page. Pages opened before you installed or
+        reloaded the extension need one refresh.</p>
 
     <label>Download Subfolder:</label>
     <input type="text" id="folderName" placeholder="Leave blank for Auto-Folder">
