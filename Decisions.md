@@ -33,7 +33,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-014 | File extension taken from the URL, default `.jpg` | Accepted | 2026-03-24 |
 | D-015 | Content script runs on all URLs | Accepted | 2026-03-21 |
 | D-016 | MIT license, README, demo video | Accepted | 2026-09-20 |
-| D-017 | Keep project docs: Decisions, changelog, archive, tests | Accepted | 2026-12-08 |
+| D-017 | Keep project docs: Decisions, changelog, archive, tests, related tests | Accepted | 2026-12-08 |
 
 ---
 
@@ -165,15 +165,16 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Decision:** Publish under MIT. README covers install, usage, download-path limits and permissions. A 22 s demo video and poster image live in `assets/`.
 - **Why:** Make the project usable and understandable by others. *(inferred)*
 
-## D-017 — Keep project docs: Decisions, changelog, archive, tests
+## D-017 — Keep project docs: Decisions, changelog, archive, tests, related tests
 
-- **Date:** 2026-12-08
+- **Date:** 2026-12-08; `related-tests.md` added 2026-12-10
 - **Status:** Accepted
 - **Decision:** Keep four maintained docs at the repo root:
   - `Decisions.md` (this file)
   - `changelog.md`: the last 30 changes, newest first
   - `archive.md`: the full history, never trimmed
-  - `tests.md`: checks to run before every push
+  - `tests.md`: every test the project needs to pass
+  - `related-tests.md`: the tests from `tests.md` that cover the current change; run them before each push
 - **Why:** Record why things were built this way, and give a repeatable pre-push check while there is no automated test suite.
 
 ---

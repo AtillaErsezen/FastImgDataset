@@ -2,6 +2,8 @@
 
 Checks to run **before every push**. The project has no automated test suite yet (see [Decisions.md](Decisions.md) D-001), so this is a short static check plus a manual smoke test in Chrome.
 
+List the tests that cover your current change in [related-tests.md](related-tests.md), and run them before each push.
+
 | When you changed… | Run |
 |---|---|
 | Only docs (`*.md`, `assets/`) | §1 and §4 |
