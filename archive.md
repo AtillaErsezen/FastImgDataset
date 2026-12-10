@@ -46,7 +46,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #18 · 2026-12-11 · `—` · Changed / Fixed
+### #18 · 2026-12-11 · `382d1e1` · Changed / Fixed
 **Analysis without a folder picker; popup without a Save button.**
 - Reported: "Couldn't open the folder: window.showDirectoryPicker is not a function"; the user asked to use the browser's download path instead, and for the Enable Downloader checkbox not to need Save Settings.
 - `analyze.js` / `analyze.html`: no picker. The download folder and class folders come from the extension's own downloads (`chrome.downloads.search`, `byExtensionId`); folders are listed and files read through `file://` with `XMLHttpRequest`, then counted with the D-030 rules. **Refresh** replaces Choose/Rescan. If file access is off, the page explains how to turn it on.
