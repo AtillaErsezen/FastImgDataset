@@ -46,7 +46,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #17 · 2026-12-10 · `—` · Fixed / Changed
+### #17 · 2026-12-10 · `358e66b` · Fixed / Changed
 **Accuracy pass against the product goal.**
 - Goal recorded at the top of `Decisions.md`: fast downloads from Google Images, quick multi-class datasets, accurate files and counts.
 - `background.js`: `safeName()` / `label()` replace characters Chrome rejects (D-026); `extensionFor()` uses the data type or the path's extension, known image types only (D-027).

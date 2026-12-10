@@ -22,7 +22,7 @@ Entries: 17 / 30
 
 ---
 
-### 2026-12-10 · `—` · Fixed / Changed
+### 2026-12-10 · `358e66b` · Fixed / Changed
 Accuracy pass for the product goal: safe class names (no nested folders or failed downloads), extensions from the URL path or data type, class from the URL before the search box, unloaded placeholders skipped. Analysis counts only real, distinct images and lists duplicates, broken files and images in several classes. `background.js`, `content.js`, `analyze_dataset.py`, `analyze.js`, `analyze.html`; tests S19–S21, E4, E6, E7, E10 (D-026 to D-030).
 
 ### 2026-12-10 · `83a79b1` · Added
