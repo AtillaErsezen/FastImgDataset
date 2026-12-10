@@ -22,7 +22,7 @@ Entries: 19 / 30
 
 ---
 
-### 2026-12-11 · `—` · Changed
+### 2026-12-11 · `c1f3cd2` · Changed
 The downloader stores "off" on first install (a stored choice is never overwritten), and the popup reminds you to refresh the page if right-click doesn't download. `background.js`, `popup.html`, README; tests S23, S24 (D-034, D-035).
 
 ### 2026-12-11 · `382d1e1` · Changed / Fixed

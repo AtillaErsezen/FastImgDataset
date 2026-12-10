@@ -46,7 +46,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #19 · 2026-12-11 · `—` · Changed
+### #19 · 2026-12-11 · `c1f3cd2` · Changed
 **Off on first install; refresh reminder in the popup.**
 - Asked for: downloader off by default on first install, and a note to refresh the page (the user had thought the downloader stopped working; the page just needed a refresh).
 - Checked first: a fresh install was already off in practice (box unticked, badge `OFF`, right-click not taken over) but no value was stored.
