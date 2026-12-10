@@ -46,7 +46,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #16 · 2026-12-10 · `—` · Added
+### #16 · 2026-12-10 · `83a79b1` · Added
 **Added the Analyze Dataset button.**
 - Asked for: the user expected an Analyze Dataset button in the popup; the analysis only existed as `analyze_dataset.py`.
 - `popup.html` / `popup.js`: grey **Analyze Dataset** button between Save and Reset; opens `analyze.html` with `chrome.tabs.create`.
@@ -54,7 +54,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 - Checked with Playwright in Chromium: the button opens the page; a cancelled picker shows no error; the Python test's fixture (in the browser's private file system, passed in as the picked folder) gives the same rows, stats and duplicates; Rescan picks up a new file. The full 21-case suite still passes.
 - README "Analyze your dataset" now starts with the button; `tests.md` S18; Decisions D-025.
 
-### #15 · 2026-12-10 · `—` · Fixed
+### #15 · 2026-12-10 · `83a79b1` · Fixed
 **Fixed two bugs found by an automated run of tests.md.**
 - Ran S1–S16 and E1, E2, E5, E6, E8, E9 against the unpacked extension in Playwright's Chromium, using a local test page with a `q` search box, plain images, an overlaid image and a download that stalls (for cancels).
 - E5 failed: five fast right-clicks all requested `fast_001`. `background.js` now runs counter updates through one promise queue (`serial()`), including `releaseNumber()`.
