@@ -40,10 +40,20 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Project docs | 2026-12-08 → 2026-12-10 | 3 |
 | Toggle fixes | 2026-12-10 | 1 |
 | Dataset analysis | 2026-12-10 | 1 |
+| Counter fixes | 2026-12-10 | 1 |
 
 ---
 
 ## History
+
+### #14 · 2026-12-10 · `—` · Fixed
+**Cancelled downloads no longer skip a number.**
+- Reported: right-click image (becomes 2) → cancel the download → right-click another → it became 3 instead of 2.
+- Cause: the counter was raised when the download started and never lowered.
+- `background.js`: each download's `{baseName, count}` is kept in `chrome.storage.session`; `downloads.onChanged` gives the number back via `releaseNumber()` when the download ends `interrupted`, if it is still the newest for that class. A download that cannot start at all gives it back at once.
+- `tests.md`: new S16 (cancel → number reused) and E9 (cancelling an older download leaves a gap).
+- Checked with a Playwright script in Chromium: download → cancel a stalled download → download gives `cat_001`, `cat_002`, `cat_002`; counter ends at 2. The old code gives `cat_003`. The toggle test from #12 still passes.
+- Decision: D-022.
 
 ### #13 · 2026-12-10 · `fcd4843` · Added
 **Added dataset analysis script.**

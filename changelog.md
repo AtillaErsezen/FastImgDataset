@@ -18,9 +18,12 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 13 / 30
+Entries: 14 / 30
 
 ---
+
+### 2026-12-10 · `—` · Fixed
+Cancelling or failing a download no longer skips a number: download 2, cancel it, and the next image is 2 again, not 3. `background.js`; `tests.md` S16, E9 (D-022).
 
 ### 2026-12-10 · `fcd4843` · Added
 `analyze_dataset.py`: per-class image counts and distribution (share, bars, imbalance, Chrome duplicates) from the dataset folder. Tests in `test_analyze_dataset.py`; README section; `.gitignore` (D-021).

@@ -9,6 +9,28 @@ chrome.storage.onChanged.addListener((changes) => {
     if (changes.isActive) updateBadge(!!changes.isActive.newValue);
 });
 
+// A cancelled or failed download gives its number back, so the next image reuses it
+function releaseNumber(baseName, count) {
+    chrome.storage.local.get('counters', ({ counters = {} }) => {
+        // Only the newest number can go back; reusing an older one would clash with files saved after it
+        if (counters[baseName] === count) {
+            counters[baseName] = count - 1;
+            chrome.storage.local.set({ counters });
+        }
+    });
+}
+
+// Session storage keeps which number each download used, since the service worker may sleep before it ends
+chrome.downloads.onChanged.addListener(({ id, state }) => {
+    if (!state || state.current === 'in_progress') return;
+    const key = 'download_' + id;
+    chrome.storage.session.get(key, (res) => {
+        if (!res[key]) return;
+        chrome.storage.session.remove(key);
+        if (state.current === 'interrupted') releaseNumber(res[key].baseName, res[key].count);
+    });
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'downloadImage') {
         // Fetch settings AND the current counters from storage
@@ -49,10 +71,14 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             // Final Path: folder/baseName_001.jpg
             const finalPath = `${folder}/${baseName}_${paddedCount}${extension}`;
 
+            // shortcut: a download that fails before this callback stores its number keeps the number; track by URL if that shows up
             chrome.downloads.download({
                 url: request.url,
                 filename: finalPath,
                 saveAs: false
+            }, (downloadId) => {
+                if (downloadId === undefined) return releaseNumber(baseName, currentCount);
+                chrome.storage.session.set({ ['download_' + downloadId]: { baseName, count: currentCount } });
             });
         });
     }

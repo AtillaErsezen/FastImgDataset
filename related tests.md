@@ -15,12 +15,17 @@ The tests from [tests.md](tests.md) that cover **the change being worked on now*
 
 ## Current change
 
-**2026-12-10 · Added:** `analyze_dataset.py`, per-class image counts and distribution (D-021).
+**2026-12-10 · Fixed:** a cancelled or failed download gives its number back, so the next image reuses it. `background.js` (D-022).
 
 | Test | Why |
 |---|---|
-| [§1 Static checks](tests.md#1-static-checks-10-s), including `python3 -m unittest -v test_analyze_dataset` | Every push; covers the new script |
-| [§4 Docs check](tests.md#4-docs-check) | README, Decisions and logs changed |
+| [§1 Static checks](tests.md#1-static-checks-10-s) | Every push |
+| [§2](tests.md#2-smoke-test-in-chrome-5-min) S16 | The fix: cancel → next image reuses the number |
+| [§2](tests.md#2-smoke-test-in-chrome-5-min) S3, S4, S5, S10 | Counter and naming code changed |
+| [§3](tests.md#3-naming-and-counter-edge-cases) E5, E9 | Rapid clicks and out-of-order cancels |
+| [§4 Docs check](tests.md#4-docs-check) | Decisions and logs changed |
 
-- [x] §1 Static checks (2 unit tests pass)
+- [x] §1 Static checks
+- [x] S16, S3 (automated: Playwright run in Chromium)
+- [ ] S4, S5, S10, E5, E9 in real Chrome
 - [x] §4 Docs check

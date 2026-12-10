@@ -38,6 +38,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-019 | Background script owns the ON/OFF badge | Accepted | 2026-12-10 |
 | D-020 | Tabs open before a (re)load keep the normal right-click | Accepted | 2026-12-10 |
 | D-021 | Dataset analysis is a stdlib Python script that scans the folder | Accepted | 2026-12-10 |
+| D-022 | Cancelled or failed downloads give their number back | Accepted | 2026-12-10 |
 
 ---
 
@@ -137,6 +138,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
   - The counter is keyed by base filename, not folder, so the same manual filename shared across folders shares one count.
   - Past 999 the number is 4 digits (`_1000`), so plain alphabetical sort breaks there.
   - Read-then-write on storage is not atomic; see Q-003.
+  - A cancelled or failed download gives its number back (D-022).
 
 ## D-013 — Counters can be reset from the popup, with a confirm
 
@@ -209,6 +211,14 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Decision:** `analyze_dataset.py <folder>` counts image files per class subfolder and prints count, share, a bar, min/max/mean, the imbalance ratio and Chrome `(1)` duplicates. Standard library only; tested by `test_analyze_dataset.py` (`unittest`).
 - **Why:** Chosen by the user over a popup panel. Files on disk are the real dataset; the extension's counters drift once images are deleted or counters reset. Python is what the training side of an image-classification project already uses.
 - **Consequences:** The repo now has Python next to the extension; `.gitignore` ignores `__pycache__/`. Any subfolder with images counts as a class, so the folder must hold only the dataset.
+
+## D-022 — Cancelled or failed downloads give their number back
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** `background.js` still takes the next number when a download starts, and stores `{baseName, count}` per download id in `chrome.storage.session`. When the download ends `interrupted` (cancelled by the user or failed), the counter goes back by one, but only if that number is still the newest for its class.
+- **Why:** Reported: download image 2, cancel it, and the next image became 3, leaving a gap. Taking the number at the start (instead of on completion) keeps fast clicks getting different numbers. Session storage survives the service worker sleeping while a Save As dialog is open.
+- **Consequences:** If an older download is cancelled after a newer one has started, its number stays unused (tests.md E9); reusing it would need renaming saved files. A download that fails before Chrome returns its id keeps its number (marked `shortcut:` in the code).
 
 ---
 

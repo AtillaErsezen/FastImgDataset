@@ -69,10 +69,11 @@ git status --short
 | S13 | Popup: type `pets` in **Download Subfolder**, close the popup without Save, reopen it. | `pets` is still there. Clear it again. |
 | S14 | Popup: click **Save Settings**. | "Saved successfully!" (green) for 2 s. |
 | S15 | Enabled. Open a Google Images tab, reload the extension in `chrome://extensions`, go back to the tab without refreshing and right-click an image. | Normal context menu shows; nothing downloads, no error. After refreshing the tab, right-click downloads again. |
+| S16 | Search `cat`, right-click 1 result (`cat_001`). Right-click a 2nd and cancel it straight away (in the download bubble, or the Save As dialog if it shows). Right-click a 3rd. | The 3rd is `cat_002`: the cancelled download gave its number back. |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S15 pass
+- [ ] S1–S16 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases
@@ -89,6 +90,7 @@ Run these when you touch naming, counters or extension detection. Rows marked **
 | E6 | Search `cats/dogs`. Right-click. | **Known issue Q-004:** creates nested `cats/dogs/` folders. |
 | E7 | Search `what is a cat?`. Right-click. | **Known issue Q-004:** the download fails (invalid filename) and shows as failed in `chrome://downloads`. |
 | E8 | Fully quit and restart Chrome with the downloader enabled. | Badge shows `ON`. Right-click download still works. |
+| E9 | Right-click 2 images that download slowly, cancel the **first** after the second has started. | The gap stays (`_002` missing, next is `_004`): only the newest number can be given back without clashing with a saved file. |
 
 ## 4. Docs check
 
