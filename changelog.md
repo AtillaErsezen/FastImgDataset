@@ -18,9 +18,12 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 11 / 30
+Entries: 12 / 30
 
 ---
+
+### 2026-12-10 · `—` · Fixed
+**Enable Downloader** toggle: clicking its text now ticks the box, and all popup settings save as they change, so closing the popup keeps them. The badge is restored on install and browser start. Tabs open before a reload keep the normal right-click instead of swallowing it. `popup.html`, `popup.js`, `background.js`, `content.js`, README, `tests.md` (D-018, D-019, D-020). Added the rule "every fix you make becomes a test" to `tests.md` and `related tests.md`.
 
 ### 2026-12-10 · `6fd3c98` · Docs
 Renamed `related-tests.md` → `related tests.md`; links in `tests.md` and `Decisions.md` updated (D-017).

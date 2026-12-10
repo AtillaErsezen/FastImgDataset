@@ -26,7 +26,8 @@ function findImageUrl(element) {
 }
 
 document.addEventListener('contextmenu', (event) => {
-    if (!isActive) return;
+    // chrome.runtime.id is gone in tabs opened before the extension was (re)loaded; leave the menu alone there
+    if (!isActive || !chrome.runtime?.id) return;
 
     const imageUrl = findImageUrl(event.target);
     if (imageUrl) {

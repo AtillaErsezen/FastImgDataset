@@ -4,6 +4,8 @@ Checks to run **before every push**. The project has no automated test suite yet
 
 List the tests that cover your current change in [related tests.md](related%20tests.md), and run them before each push.
 
+**Every fix you make becomes a test in this file.** When you fix a bug, add a case to §2 or §3 that fails before the fix and passes after it, so the bug can't come back unnoticed.
+
 | When you changed… | Run |
 |---|---|
 | Only docs (`*.md`, `assets/`) | §1 and §4 |
@@ -37,7 +39,7 @@ git status --short
 
 ### Setup
 
-1. Open `chrome://extensions`, turn on **Developer mode**, then **Load unpacked** this folder. If it is already loaded, click the reload ↻ icon on its card.
+1. Open `chrome://extensions`, turn on **Developer mode**, then **Load unpacked** this folder. If it is already loaded, click the reload ↻ icon on its card. Then refresh any tab you will test in.
 2. The card must show **no "Errors" button**. Click **service worker** → Console; it should be empty.
 3. In `chrome://settings/downloads`, turn **Ask where to save each file** off.
 4. Open the popup, leave both text fields blank, and click **Reset All Counters** → OK.
@@ -46,8 +48,8 @@ git status --short
 
 | # | Steps | Expected |
 |---|---|---|
-| S1 | Popup: untick **Enable Downloader** → Save. On Google Images, right-click an image. | Normal context menu shows. Nothing downloads. Badge `OFF` (grey). |
-| S2 | Popup: tick **Enable Downloader** → Save. | "Saved successfully!" (green) for 2 s. Badge `ON` (green). |
+| S1 | Popup: untick **Enable Downloader**, close the popup. On Google Images, right-click an image. | Normal context menu shows. Nothing downloads. Badge `OFF` (grey). |
+| S2 | Popup: click the words **Enable Downloader** (not the box). | Box gets ticked. Badge `ON` (green) straight away, no Save needed. |
 | S3 | Search `Golden Retriever` on Google Images. Right-click 3 results, one at a time. | No menu, no dialog. Three files: `golden_retriever/golden_retriever_001.<ext>`, `_002`, `_003`. |
 | S4 | Search `cat`. Right-click 1 result. | `cat/cat_001.<ext>`. Numbering is separate per class. |
 | S5 | Back to `golden retriever`. Right-click 1 result. | `golden_retriever_004`: the counter continued. |
@@ -58,10 +60,13 @@ git status --short
 | S10 | Popup: **Reset All Counters** → **OK**. | "Counters reset to 001!" (red). Next download is `_001` again; if that file exists, Chrome saves `_001 (1)`. |
 | S11 | Close and reopen the popup. | The checkbox and both fields show the saved values. |
 | S12 | Enabled. Right-click on text or a link (not an image). | Normal context menu shows. |
+| S13 | Popup: type `pets` in **Download Subfolder**, close the popup without Save, reopen it. | `pets` is still there. Clear it again. |
+| S14 | Popup: click **Save Settings**. | "Saved successfully!" (green) for 2 s. |
+| S15 | Enabled. Open a Google Images tab, reload the extension in `chrome://extensions`, go back to the tab without refreshing and right-click an image. | Normal context menu shows; nothing downloads, no error. After refreshing the tab, right-click downloads again. |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S12 pass
+- [ ] S1–S15 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases
@@ -77,7 +82,7 @@ Run these when you touch naming, counters or extension detection. Rows marked **
 | E5 | Right-click 5 images as fast as possible. | **Known issue Q-003:** some files may end up `_00N (1).jpg` instead of each getting a new number. |
 | E6 | Search `cats/dogs`. Right-click. | **Known issue Q-004:** creates nested `cats/dogs/` folders. |
 | E7 | Search `what is a cat?`. Right-click. | **Known issue Q-004:** the download fails (invalid filename) and shows as failed in `chrome://downloads`. |
-| E8 | Fully quit and restart Chrome with the downloader enabled. | **Known issue Q-001:** badge is blank. Right-click download still works. |
+| E8 | Fully quit and restart Chrome with the downloader enabled. | Badge shows `ON`. Right-click download still works. |
 
 ## 4. Docs check
 

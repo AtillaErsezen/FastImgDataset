@@ -13,21 +13,22 @@ document.addEventListener('DOMContentLoaded', () => {
         activeCheckbox.checked = !!res.isActive;
     });
 
-    // 2. Save settings logic
+    // 2. Save settings: on every change, so closing the popup never loses them (badge is set by background.js)
+    const save = () => chrome.storage.local.set({
+        folderName: folderInput.value.trim(),
+        fileName: fileInput.value.trim(),
+        isActive: activeCheckbox.checked
+    });
+    activeCheckbox.addEventListener('change', save);
+    folderInput.addEventListener('input', save);
+    fileInput.addEventListener('input', save);
+
     saveBtn.addEventListener('click', () => {
-        chrome.storage.local.set({
-            folderName: folderInput.value.trim(),
-            fileName: fileInput.value.trim(),
-            isActive: activeCheckbox.checked
-        }, () => {
+        save().then(() => {
             statusDiv.textContent = "Saved successfully!";
             statusDiv.style.color = "green";
             statusDiv.style.display = 'block';
             setTimeout(() => statusDiv.style.display = 'none', 2000);
-
-            // Update the extension icon badge
-            chrome.action.setBadgeText({ text: activeCheckbox.checked ? 'ON' : 'OFF' });
-            chrome.action.setBadgeBackgroundColor({ color: activeCheckbox.checked ? '#0a0' : '#888' });
         });
     });
 

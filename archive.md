@@ -38,10 +38,24 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Dataset features | 2026-03-24 | 4 |
 | Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
 | Project docs | 2026-12-08 → 2026-12-10 | 3 |
+| Toggle fixes | 2026-12-10 | 1 |
 
 ---
 
 ## History
+
+### #12 · 2026-12-10 · `—` · Fixed
+**Fixed the Enable Downloader toggle and settings being lost when the popup closes.**
+- Reported: the toggle "doesn't work" after loading the unpacked extension in developer mode, and is not saved when the popup closes.
+- `popup.html`: the "Enable Downloader" label now has `for="isActive"`; before, clicking the text did nothing.
+- `popup.js`: the checkbox saves on `change`, the text fields on `input`. **Save Settings** still saves and shows "Saved successfully!". Badge code moved out.
+- `background.js`: new `updateBadge()`; set on `onInstalled`, `onStartup`, and on `isActive` changes in storage.
+- `content.js`: the right-click is ignored when `chrome.runtime.id` is missing (script from before an extension reload), so the menu is no longer swallowed with no download.
+- README: refresh open tabs after loading or reloading; Save is no longer required.
+- `tests.md`: S1/S2 no longer need Save; new S13–S15; E8 now expects the badge after restart.
+- `tests.md` and `related tests.md`: added the rule "Every fix you make becomes a test in this file".
+- Checked with a Playwright script that loads the unpacked extension in Chromium: label click, save on close, badge on install and on toggle, download path `golden_retriever/golden_retriever_001.png`, no download when off. The old code fails it.
+- Decisions: D-018, D-019, D-020 (answer Q-001, Q-002).
 
 ### #11 · 2026-12-10 · `6fd3c98` · Docs
 **Renamed `related-tests.md` → `related tests.md`.**

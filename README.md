@@ -30,14 +30,15 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 2. Open `chrome://extensions` in Chrome
 3. Enable **Developer mode** (top right)
 4. Click **Load unpacked** and select this project folder
+5. Refresh any tabs that were already open. Chrome only adds the extension to pages loaded after it, so do this again after every reload of the extension
 
 ## Usage
 
 1. Click the extension icon and check **Enable Downloader**
 2. Optionally set a custom **Download Subfolder** or **Custom Filename**; leave either blank to auto-derive it from your search query
-3. Click **Save Settings**
-4. Go to [Google Images](https://images.google.com), search for a class (e.g. `golden retriever`), and right-click any result to download it instantly
-5. Use **Reset All Counters** in the popup to restart numbering at `001`
+   Settings save as you change them, so you can just close the popup. **Save Settings** saves too and shows a confirmation
+3. Go to [Google Images](https://images.google.com), search for a class (e.g. `golden retriever`), and right-click any result to download it instantly
+4. Use **Reset All Counters** in the popup to restart numbering at `001`
 
 Downloads land in `<folder>/<filename>_<counter>.<ext>`, relative to Chrome's configured download location (`chrome://settings/downloads`) — the extension can't choose an arbitrary path, only a subfolder under that root. You can change the default download directory from browser settings. Also make sure **Ask where to save each file** is turned off there, otherwise Chrome will still prompt on every download.
 

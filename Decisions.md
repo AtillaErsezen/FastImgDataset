@@ -34,6 +34,9 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-015 | Content script runs on all URLs | Accepted | 2026-03-21 |
 | D-016 | MIT license, README, demo video | Accepted | 2026-09-20 |
 | D-017 | Keep project docs: Decisions, changelog, archive, tests, related tests | Accepted | 2026-12-08 |
+| D-018 | Popup settings save as they change | Accepted | 2026-12-10 |
+| D-019 | Background script owns the ON/OFF badge | Accepted | 2026-12-10 |
+| D-020 | Tabs open before a (re)load keep the normal right-click | Accepted | 2026-12-10 |
 
 ---
 
@@ -67,7 +70,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** The downloader starts off. The user turns it on; the toolbar badge shows `ON` (green) or `OFF` (grey).
 - **Why:** Hijacking right-click everywhere would be surprising when the user is not collecting data. *(inferred)*
-- **Consequences:** The install-time `onInstalled` handler that set `isActive: false` and the `OFF` badge was removed in `03cc821`. Today the badge only appears after the first **Save Settings** and is not restored when the browser restarts. See open question Q-001.
+- **Consequences:** The install-time `onInstalled` handler that set `isActive: false` and the `OFF` badge was removed in `03cc821`. The badge then only appeared after the first **Save Settings** and was blank after a browser restart, until D-019.
 
 ## D-005 — Settings popup replaces toggle-on-icon-click
 
@@ -75,7 +78,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** Clicking the toolbar icon opens a popup (`popup.html`) instead of flipping the on/off state. The toggle, folder and filename fields, and counter reset all live there.
 - **Why:** The new subfolder setting needed a place to be typed in; a popup holds all settings together. *(inferred from commit "Added custom subdirectory feature")*
-- **Consequences:** Turning the downloader on or off takes two steps: tick the box, then **Save Settings**. See Q-002.
+- **Consequences:** Turning the downloader on or off took two steps: tick the box, then **Save Settings**. Changed by D-018.
 
 ## D-006 — Google search query is the class label (auto folder)
 
@@ -177,6 +180,27 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
   - `related tests.md`: the tests from `tests.md` that cover the current change; run them before each push
 - **Why:** Record why things were built this way, and give a repeatable pre-push check while there is no automated test suite.
 
+## D-018 — Popup settings save as they change
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** The **Enable Downloader** checkbox is saved on `change`, and the two text fields on every keystroke. **Save Settings** stays as a manual save with a confirmation. The "Enable Downloader" text is a `<label for>` the checkbox, so clicking the words toggles it.
+- **Why:** Users ticked the box and closed the popup, and the setting was lost. Clicking the label text did nothing, so the toggle looked broken. Answers Q-002.
+
+## D-019 — Background script owns the ON/OFF badge
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** `background.js` sets the badge from `isActive` on install, on browser start, and on every `isActive` change in storage. The popup no longer sets it.
+- **Why:** The badge was blank until the first Save and after every restart, so the extension looked off even when on. Answers Q-001.
+
+## D-020 — Tabs open before a (re)load keep the normal right-click
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** If the content script has lost its connection to the extension (`chrome.runtime.id` is gone), the right-click is left alone. Users refresh the tab, as the README now says.
+- **Why:** After **Load unpacked** or a reload, tabs that were already open have no content script or a disconnected one. The old one still blocked the menu but could not send the download, so right-click did nothing. Injecting scripts into open tabs would need the extra `scripting` permission.
+
 ---
 
 ## Open questions
@@ -185,8 +209,8 @@ Known gaps found while writing this file. Each needs a decision; when one is mad
 
 | ID | Question | Notes |
 |---|---|---|
-| Q-001 | Restore the badge on install / browser start? | `onInstalled` was removed in `03cc821`; there is no `onStartup`. The badge is blank until the first Save, and blank again after restart even if `isActive` is true. |
-| Q-002 | Apply the on/off checkbox immediately? | Today it only takes effect after **Save Settings**. |
+| Q-001 | ~~Restore the badge on install / browser start?~~ Answered by D-019. | `onInstalled` was removed in `03cc821`; there is no `onStartup`. The badge is blank until the first Save, and blank again after restart even if `isActive` is true. |
+| Q-002 | ~~Apply the on/off checkbox immediately?~~ Answered by D-018. | Today it only takes effect after **Save Settings**. |
 | Q-003 | Make counter increments safe under rapid clicks? | Two right-clicks before `storage.set` finishes read the same count. Chrome then uniquifies (`_004 (1).jpg`) instead of producing `_005`. |
 | Q-004 | Sanitize every name fully? | Strip or replace `/ \ : * ? " < > |` in the query and manual fields. A query with `/` currently creates nested folders; other characters make the download fail. |
 | Q-005 | Better extension detection? | Use the response MIME type or the `data:` header, and only accept known image extensions. |

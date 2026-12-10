@@ -1,3 +1,14 @@
+function updateBadge(on) {
+    chrome.action.setBadgeText({ text: on ? 'ON' : 'OFF' });
+    chrome.action.setBadgeBackgroundColor({ color: on ? '#0a0' : '#888' });
+}
+const restoreBadge = () => chrome.storage.local.get('isActive', (res) => updateBadge(!!res.isActive));
+chrome.runtime.onInstalled.addListener(restoreBadge);
+chrome.runtime.onStartup.addListener(restoreBadge);
+chrome.storage.onChanged.addListener((changes) => {
+    if (changes.isActive) updateBadge(!!changes.isActive.newValue);
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'downloadImage') {
         // Fetch settings AND the current counters from storage
