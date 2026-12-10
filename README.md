@@ -38,13 +38,16 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 2. Optionally set a custom **Download Subfolder** or **Custom Filename**; leave either blank to auto-derive it from your search query
    Settings save as you change them, so you can just close the popup. **Save Settings** saves too and shows a confirmation
 3. Go to [Google Images](https://images.google.com), search for a class (e.g. `golden retriever`), and right-click any result to download it instantly
-4. Use **Reset All Counters** in the popup to restart numbering at `001`
+4. Click **Analyze Dataset** to see how many images each class has (see below)
+5. Use **Reset All Counters** in the popup to restart numbering at `001`
 
 Downloads land in `<folder>/<filename>_<counter>.<ext>`, relative to Chrome's configured download location (`chrome://settings/downloads`) — the extension can't choose an arbitrary path, only a subfolder under that root. You can change the default download directory from browser settings. Also make sure **Ask where to save each file** is turned off there, otherwise Chrome will still prompt on every download.
 
 ## Analyze your dataset
 
-`analyze_dataset.py` counts the images in each class folder and shows how the dataset is distributed. It needs Python 3 and nothing else.
+Click **Analyze Dataset** in the popup. A page opens in a new tab; click **Choose dataset folder** and pick the folder that holds your class folders. It shows each class's image count, its share with a bar, min / max / mean, the imbalance ratio and Chrome's `(1)` duplicates. **Rescan** updates it after you download more. Everything is counted in your browser; nothing is uploaded. Chrome asks you to pick the folder each time you open the page, because extensions can't read your files without it.
+
+The same report is available from the command line with `analyze_dataset.py`, which needs Python 3 and nothing else.
 
 ```bash
 python3 analyze_dataset.py ~/Downloads/my_dataset
@@ -69,7 +72,8 @@ Point it at the folder that holds your class folders. Every subfolder with at le
 - `content.js` listens for right-clicks on images on any page, and when the extension is active, intercepts the default context menu and locates the clicked image's URL
 - It reads the current Google search query from the search box (or the URL's `q` parameter) and messages the background script
 - `background.js` resolves the folder/filename (manual settings take priority, otherwise the search query), increments a per-class counter in `chrome.storage.local`, and triggers the download via the `chrome.downloads` API
-- `popup.js`/`popup.html` provide the settings UI for the on/off toggle, folder/filename overrides, and counter reset
+- `popup.js`/`popup.html` provide the settings UI for the on/off toggle, folder/filename overrides, counter reset, and the **Analyze Dataset** button
+- `analyze.html`/`analyze.js` count the images in a folder you pick, using the browser's File System Access API
 
 ## Permissions
 

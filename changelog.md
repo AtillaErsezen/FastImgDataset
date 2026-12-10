@@ -18,9 +18,15 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 14 / 30
+Entries: 16 / 30
 
 ---
+
+### 2026-12-10 · `—` · Added
+**Analyze Dataset** button in the popup: opens a page that counts the images per class in a folder you pick, with shares, bars, min/max/mean, imbalance and duplicates. `analyze.html`, `analyze.js`, `popup.html`, `popup.js`, README; `tests.md` S18 (D-025).
+
+### 2026-12-10 · `—` · Fixed
+Fast right-clicks no longer share a number (all were `_001`), and right-clicking text near images no longer downloads one. Found by running tests.md S1–S16 and E1–E9 in Chromium with Playwright. `background.js`, `content.js`; `tests.md` S12, S17, E5 (D-023, D-024).
 
 ### 2026-12-10 · `8355710` · Fixed
 Cancelling or failing a download no longer skips a number: download 2, cancel it, and the next image is 2 again, not 3. `background.js`; `tests.md` S16, E9 (D-022).

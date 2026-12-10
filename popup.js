@@ -32,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Analysis needs a full tab: the folder picker would close the popup
+    document.getElementById('analyzeBtn').addEventListener('click', () => chrome.tabs.create({ url: 'analyze.html' }));
+
     // 3. Reset counters logic
     resetBtn.addEventListener('click', () => {
         if (confirm("Are you sure you want to restart all image numbering at 001?")) {

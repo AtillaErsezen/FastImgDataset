@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Analyze Dataset</title>
+    <style>
+        body {
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 20px;
+            font-family: sans-serif;
+            color: #222;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        .hint {
+            color: #666;
+            font-size: 13px;
+            margin-top: 0;
+        }
+
+        button {
+            padding: 8px 16px;
+            margin-right: 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            color: white;
+            background: #4285f4;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #3367d6;
+        }
+
+        #rescanBtn {
+            background: #5f6368;
+        }
+
+        #rescanBtn:hover {
+            background: #3c4043;
+        }
+
+        #summary {
+            font-weight: bold;
+            margin: 24px 0 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 12px;
+            color: #666;
+            border-bottom: 1px solid #ddd;
+            padding: 6px 8px;
+        }
+
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .bar-cell {
+            width: 40%;
+        }
+
+        .bar {
+            height: 12px;
+            background: #4285f4;
+            border-radius: 2px;
+            min-width: 2px;
+        }
+
+        #stats,
+        #dups {
+            font-size: 13px;
+            color: #444;
+            margin: 12px 0 0;
+        }
+
+        #error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Analyze Dataset</h1>
+    <p class="hint">Choose the folder that holds your class folders (one subfolder per class). Images are counted in your
+        browser; nothing is uploaded.</p>
+
+    <button id="chooseBtn">Choose dataset folder</button>
+    <button id="rescanBtn" hidden>Rescan</button>
+
+    <p id="error" role="alert" hidden></p>
+    <p id="summary" hidden></p>
+    <table id="table" hidden>
+        <thead>
+            <tr>
+                <th scope="col">Class</th>
+                <th scope="col" class="num">Count</th>
+                <th scope="col" class="num">Share</th>
+                <th scope="col" class="bar-cell">Distribution</th>
+            </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+    </table>
+    <p id="stats" hidden></p>
+    <p id="dups" hidden></p>
+
+    <script src="analyze.js"></script>
+</body>
+
+</html>

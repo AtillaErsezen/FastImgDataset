@@ -9,13 +9,18 @@ chrome.storage.onChanged.addListener((changes) => {
     if (changes.isActive) updateBadge(!!changes.isActive.newValue);
 });
 
+// Counter reads and writes run one at a time, so fast right-clicks never get the same number
+let counterQueue = Promise.resolve();
+const serial = (fn) => (counterQueue = counterQueue.then(fn).catch(console.error));
+
 // A cancelled or failed download gives its number back, so the next image reuses it
 function releaseNumber(baseName, count) {
-    chrome.storage.local.get('counters', ({ counters = {} }) => {
+    serial(async () => {
+        const { counters = {} } = await chrome.storage.local.get('counters');
         // Only the newest number can go back; reusing an older one would clash with files saved after it
         if (counters[baseName] === count) {
             counters[baseName] = count - 1;
-            chrome.storage.local.set({ counters });
+            await chrome.storage.local.set({ counters });
         }
     });
 }
@@ -34,7 +39,8 @@ chrome.downloads.onChanged.addListener(({ id, state }) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'downloadImage') {
         // Fetch settings AND the current counters from storage
-        chrome.storage.local.get(['folderName', 'fileName', 'counters'], (res) => {
+        serial(async () => {
+            const res = await chrome.storage.local.get(['folderName', 'fileName', 'counters']);
 
             // 1. Determine Folder Name (Manual or Search Query)
             let folder = (res.folderName && res.folderName.trim() !== '')
@@ -53,7 +59,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
             // Update storage with the new count immediately
             counters[baseName] = currentCount;
-            chrome.storage.local.set({ counters: counters });
+            await chrome.storage.local.set({ counters: counters });
 
             // 4. Format the number with leading zeros (e.g., 001, 002)
             const paddedCount = String(currentCount).padStart(3, '0');

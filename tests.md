@@ -12,6 +12,7 @@ List the tests that cover your current change in [related tests.md](related%20te
 | Any `.js`, `.html` or `manifest.json` | §1, §2 and §4 (≈5 min) |
 | Naming, counter or download logic (`background.js`) | §1, §2, §3 and §4 |
 | `analyze_dataset.py` | §1 and §4 |
+| `analyze.html` / `analyze.js` | §1, §2 S18 and §4 |
 
 ---
 
@@ -20,7 +21,7 @@ List the tests that cover your current change in [related tests.md](related%20te
 Run from the repo root. Every command must finish without errors.
 
 ```bash
-for f in background.js content.js popup.js; do node --check "$f" || exit 1; done && echo "JS syntax OK"
+for f in background.js content.js popup.js analyze.js; do node --check "$f" || exit 1; done && echo "JS syntax OK"
 ```
 
 ```bash
@@ -65,15 +66,17 @@ git status --short
 | S9 | Popup: **Reset All Counters** → **Cancel**. | Nothing changes. Next `cat` download continues the count. |
 | S10 | Popup: **Reset All Counters** → **OK**. | "Counters reset to 001!" (red). Next download is `_001` again; if that file exists, Chrome saves `_001 (1)`. |
 | S11 | Close and reopen the popup. | The checkbox and both fields show the saved values. |
-| S12 | Enabled. Right-click on text or a link (not an image). | Normal context menu shows. |
+| S12 | Enabled. Right-click on text or a link (not an image), including text right next to images. | Normal context menu shows. Nothing downloads. |
 | S13 | Popup: type `pets` in **Download Subfolder**, close the popup without Save, reopen it. | `pets` is still there. Clear it again. |
 | S14 | Popup: click **Save Settings**. | "Saved successfully!" (green) for 2 s. |
 | S15 | Enabled. Open a Google Images tab, reload the extension in `chrome://extensions`, go back to the tab without refreshing and right-click an image. | Normal context menu shows; nothing downloads, no error. After refreshing the tab, right-click downloads again. |
 | S16 | Search `cat`, right-click 1 result (`cat_001`). Right-click a 2nd and cancel it straight away (in the download bubble, or the Save As dialog if it shows). Right-click a 3rd. | The 3rd is `cat_002`: the cancelled download gave its number back. |
+| S17 | Enabled. On Google Images, right-click a result where the cursor is on the result's overlay (hover first so it shows). | The image under the cursor downloads, not a neighbouring one. |
+| S18 | Popup: **Analyze Dataset**. In the new tab, **Choose dataset folder** → pick your dataset folder. Then download 1 more image and click **Rescan**. | Tab opens on the analysis page. Counts, shares, min/max/mean, imbalance and duplicates match `python3 analyze_dataset.py <same folder>`. After Rescan, that class has 1 more. Cancelling the picker shows no error. |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S16 pass
+- [ ] S1–S18 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases
@@ -86,7 +89,7 @@ Run these when you touch naming, counters or extension detection. Rows marked **
 | E2 | Search `RED Apple`. | Same folder as E1 (lowercased). |
 | E3 | A `.png` or `.webp` image with a direct URL (open the full-size preview, then right-click). | Extension kept (`.png` / `.webp`). |
 | E4 | A Google thumbnail (`encrypted-tbn0.gstatic.com/images?q=…` or a `data:` URL). | Saved as `.jpg`. |
-| E5 | Right-click 5 images as fast as possible. | **Known issue Q-003:** some files may end up `_00N (1).jpg` instead of each getting a new number. |
+| E5 | Right-click 5 images as fast as possible. | Five different numbers, `_001` to `_005`. No `(1)` duplicates. |
 | E6 | Search `cats/dogs`. Right-click. | **Known issue Q-004:** creates nested `cats/dogs/` folders. |
 | E7 | Search `what is a cat?`. Right-click. | **Known issue Q-004:** the download fails (invalid filename) and shows as failed in `chrome://downloads`. |
 | E8 | Fully quit and restart Chrome with the downloader enabled. | Badge shows `ON`. Right-click download still works. |

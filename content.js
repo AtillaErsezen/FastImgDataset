@@ -16,20 +16,20 @@ function getGoogleSearchQuery() {
     return params.get('q') || '';
 }
 
-function findImageUrl(element) {
+function findImageUrl(event) {
+    const element = event.target;
     if (element.tagName.toLowerCase() === 'img' && element.src) return element.src;
-    if (element.parentElement) {
-        const hiddenImg = element.parentElement.querySelector('img');
-        if (hiddenImg && hiddenImg.src) return hiddenImg.src;
-    }
-    return null;
+    // Google lays overlays on top of results: take the image under the cursor, not any image nearby
+    const under = document.elementsFromPoint(event.clientX, event.clientY)
+        .find(el => el.tagName.toLowerCase() === 'img' && el.src);
+    return under ? under.src : null;
 }
 
 document.addEventListener('contextmenu', (event) => {
     // chrome.runtime.id is gone in tabs opened before the extension was (re)loaded; leave the menu alone there
     if (!isActive || !chrome.runtime?.id) return;
 
-    const imageUrl = findImageUrl(event.target);
+    const imageUrl = findImageUrl(event);
     if (imageUrl) {
         event.preventDefault();
         event.stopPropagation();

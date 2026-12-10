@@ -39,6 +39,9 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-020 | Tabs open before a (re)load keep the normal right-click | Accepted | 2026-12-10 |
 | D-021 | Dataset analysis is a stdlib Python script that scans the folder | Accepted | 2026-12-10 |
 | D-022 | Cancelled or failed downloads give their number back | Accepted | 2026-12-10 |
+| D-023 | Counter updates run one at a time | Accepted | 2026-12-10 |
+| D-024 | Download the image under the cursor, not any image in the parent | Accepted | 2026-12-10 |
+| D-025 | Analyze Dataset button opens an in-browser analysis page | Accepted | 2026-12-10 |
 
 ---
 
@@ -109,7 +112,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 
 - **Date:** 2026-03-24 (`03cc821`)
 - **Status:** Accepted
-- **Decision:** Image lookup only checks the clicked `<img>`, then the first `<img>` inside the clicked element's parent. The original third check (computed `background-image`) was removed.
+- **Decision:** Image lookup only checks the clicked `<img>`, then the first `<img>` inside the clicked element's parent. The original third check (computed `background-image`) was removed. *(The parent lookup was replaced by D-024.)*
 - **Why:** Google Images results are `<img>` elements, sometimes under an overlay; the parent lookup covers that. *(inferred)*
 - **Consequences:** Images drawn only as CSS backgrounds are not downloaded; the normal context menu shows instead.
 
@@ -137,7 +140,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Consequences:**
   - The counter is keyed by base filename, not folder, so the same manual filename shared across folders shares one count.
   - Past 999 the number is 4 digits (`_1000`), so plain alphabetical sort breaks there.
-  - Read-then-write on storage is not atomic; see Q-003.
+  - Read-then-write on storage was not atomic (Q-003); fixed by D-023.
   - A cancelled or failed download gives its number back (D-022).
 
 ## D-013 — Counters can be reset from the popup, with a confirm
@@ -210,7 +213,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** `analyze_dataset.py <folder>` counts image files per class subfolder and prints count, share, a bar, min/max/mean, the imbalance ratio and Chrome `(1)` duplicates. Standard library only; tested by `test_analyze_dataset.py` (`unittest`).
 - **Why:** Chosen by the user over a popup panel. Files on disk are the real dataset; the extension's counters drift once images are deleted or counters reset. Python is what the training side of an image-classification project already uses.
-- **Consequences:** The repo now has Python next to the extension; `.gitignore` ignores `__pycache__/`. Any subfolder with images counts as a class, so the folder must hold only the dataset.
+- **Consequences:** The same report is also in the popup since D-025. The repo now has Python next to the extension; `.gitignore` ignores `__pycache__/`. Any subfolder with images counts as a class, so the folder must hold only the dataset.
 
 ## D-022 — Cancelled or failed downloads give their number back
 
@@ -219,6 +222,29 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Decision:** `background.js` still takes the next number when a download starts, and stores `{baseName, count}` per download id in `chrome.storage.session`. When the download ends `interrupted` (cancelled by the user or failed), the counter goes back by one, but only if that number is still the newest for its class.
 - **Why:** Reported: download image 2, cancel it, and the next image became 3, leaving a gap. Taking the number at the start (instead of on completion) keeps fast clicks getting different numbers. Session storage survives the service worker sleeping while a Save As dialog is open.
 - **Consequences:** If an older download is cancelled after a newer one has started, its number stays unused (tests.md E9); reusing it would need renaming saved files. A download that fails before Chrome returns its id keeps its number (marked `shortcut:` in the code).
+
+## D-023 — Counter updates run one at a time
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** `background.js` runs every counter read-and-write (new download, number given back) through one promise queue (`serial()`), awaiting `storage.set` before the next starts.
+- **Why:** An automated run of tests.md E5 showed five fast right-clicks all requesting `_001`, because each read the counter before the previous write landed. Answers Q-003.
+- **Consequences:** The queue lives in the service worker's memory, which is fine because one worker handles all messages; storage stays the source of truth if it restarts.
+
+## D-024 — Download the image under the cursor, not any image in the parent
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** If the right-clicked element is not an `<img>`, `content.js` takes the first `<img>` from `document.elementsFromPoint()` at the cursor. If there is none, the normal menu shows.
+- **Why:** The old parent lookup (D-009) took the first image anywhere in the parent, so right-clicking text next to images downloaded one of them (tests.md S12 failed). The cursor lookup still handles Google's overlays, at any depth.
+
+## D-025 — Analyze Dataset button opens an in-browser analysis page
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** The popup has an **Analyze Dataset** button that opens `analyze.html` in a new tab. The user picks the dataset folder with `showDirectoryPicker()`; `analyze.js` counts it with the same rules and output as `analyze_dataset.py`. **Rescan** re-reads the same folder. No new permissions.
+- **Why:** The user expected the analysis in the popup, not as a script. Extensions can't read the download folder on their own, so the user grants it by picking the folder. It opens in a tab because the picker dialog would close the popup.
+- **Consequences:** The counting rules now live in two places (`analyze.js`, `analyze_dataset.py`); change both together. The folder is asked for on every visit; remembering it in IndexedDB would still need Chrome's re-permission prompt.
 
 ---
 
@@ -230,7 +256,7 @@ Known gaps found while writing this file. Each needs a decision; when one is mad
 |---|---|---|
 | Q-001 | ~~Restore the badge on install / browser start?~~ Answered by D-019. | `onInstalled` was removed in `03cc821`; there is no `onStartup`. The badge is blank until the first Save, and blank again after restart even if `isActive` is true. |
 | Q-002 | ~~Apply the on/off checkbox immediately?~~ Answered by D-018. | Today it only takes effect after **Save Settings**. |
-| Q-003 | Make counter increments safe under rapid clicks? | Two right-clicks before `storage.set` finishes read the same count. Chrome then uniquifies (`_004 (1).jpg`) instead of producing `_005`. |
+| Q-003 | ~~Make counter increments safe under rapid clicks?~~ Answered by D-023. | Two right-clicks before `storage.set` finishes read the same count. Chrome then uniquifies (`_004 (1).jpg`) instead of producing `_005`. |
 | Q-004 | Sanitize every name fully? | Strip or replace `/ \ : * ? " < > |` in the query and manual fields. A query with `/` currently creates nested folders; other characters make the download fail. |
 | Q-005 | Better extension detection? | Use the response MIME type or the `data:` header, and only accept known image extensions. |
 | Q-006 | Limit the content script to Google Images? | Trade-off: works anywhere vs. hijacking right-click on every site while on. |

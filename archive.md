@@ -17,7 +17,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Name | One-Click Image Downloader (repo: `FastImgDataset`) |
 | What | Chrome extension (Manifest V3) that downloads an image on right-click, sorted into a per-class folder named after the Google search query |
 | Stack | Vanilla JavaScript, no build step, no dependencies; Python 3 standard library for the analysis script |
-| Files | `manifest.json`, `background.js` (service worker), `content.js` (content script), `popup.html` / `popup.js` (settings), `analyze_dataset.py` + `test_analyze_dataset.py` (dataset analysis), `assets/` (demo media) |
+| Files | `manifest.json`, `background.js` (service worker), `content.js` (content script), `popup.html` / `popup.js` (settings), `analyze.html` / `analyze.js` (analysis page), `analyze_dataset.py` + `test_analyze_dataset.py` (analysis script), `assets/` (demo media) |
 | Permissions | `downloads`, `storage` |
 | Storage keys (`chrome.storage.local`) | `isActive`, `folderName`, `fileName`, `counters` |
 | Output | `<Chrome downloads>/<folder>/<base>_<NNN>.<ext>` |
@@ -39,12 +39,29 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
 | Project docs | 2026-12-08 → 2026-12-10 | 3 |
 | Toggle fixes | 2026-12-10 | 1 |
-| Dataset analysis | 2026-12-10 | 1 |
-| Counter fixes | 2026-12-10 | 1 |
+| Dataset analysis | 2026-12-10 | 2 |
+| Counter fixes | 2026-12-10 | 2 |
 
 ---
 
 ## History
+
+### #16 · 2026-12-10 · `—` · Added
+**Added the Analyze Dataset button.**
+- Asked for: the user expected an Analyze Dataset button in the popup; the analysis only existed as `analyze_dataset.py`.
+- `popup.html` / `popup.js`: grey **Analyze Dataset** button between Save and Reset; opens `analyze.html` with `chrome.tabs.create`.
+- `analyze.html` / `analyze.js`: **Choose dataset folder** (`showDirectoryPicker`), then a table of class, count, share and bar (largest first), min / max / mean / imbalance, and Chrome `(1)` duplicates. **Rescan** re-reads the folder. Cancelling the picker shows nothing; other errors show in red. Same counting rules as the Python script.
+- Checked with Playwright in Chromium: the button opens the page; a cancelled picker shows no error; the Python test's fixture (in the browser's private file system, passed in as the picked folder) gives the same rows, stats and duplicates; Rescan picks up a new file. The full 21-case suite still passes.
+- README "Analyze your dataset" now starts with the button; `tests.md` S18; Decisions D-025.
+
+### #15 · 2026-12-10 · `—` · Fixed
+**Fixed two bugs found by an automated run of tests.md.**
+- Ran S1–S16 and E1, E2, E5, E6, E8, E9 against the unpacked extension in Playwright's Chromium, using a local test page with a `q` search box, plain images, an overlaid image and a download that stalls (for cancels).
+- E5 failed: five fast right-clicks all requested `fast_001`. `background.js` now runs counter updates through one promise queue (`serial()`), including `releaseNumber()`.
+- S12 failed: right-clicking text downloaded an image, because `findImageUrl` took the first `<img>` in the parent. `content.js` now uses the `<img>` under the cursor (`document.elementsFromPoint`), which still covers overlays.
+- After the fix: 21/21 pass. The previous code fails S12, E5 and the overlay case.
+- `tests.md`: E5 is no longer a known issue; S12 includes text next to images; new S17 for overlays.
+- Decisions: D-023 (answers Q-003), D-024 (replaces D-009's parent lookup).
 
 ### #14 · 2026-12-10 · `8355710` · Fixed
 **Cancelled downloads no longer skip a number.**
