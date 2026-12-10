@@ -22,7 +22,7 @@ Entries: 14 / 30
 
 ---
 
-### 2026-12-10 · `—` · Fixed
+### 2026-12-10 · `8355710` · Fixed
 Cancelling or failing a download no longer skips a number: download 2, cancel it, and the next image is 2 again, not 3. `background.js`; `tests.md` S16, E9 (D-022).
 
 ### 2026-12-10 · `fcd4843` · Added

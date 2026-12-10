@@ -46,7 +46,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #14 · 2026-12-10 · `—` · Fixed
+### #14 · 2026-12-10 · `8355710` · Fixed
 **Cancelled downloads no longer skip a number.**
 - Reported: right-click image (becomes 2) → cancel the download → right-click another → it became 3 instead of 2.
 - Cause: the counter was raised when the download started and never lowered.
