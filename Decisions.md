@@ -167,14 +167,14 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 
 ## D-017 — Keep project docs: Decisions, changelog, archive, tests, related tests
 
-- **Date:** 2026-12-08; `related-tests.md` added 2026-12-10
+- **Date:** 2026-12-08; `related tests.md` added 2026-12-10
 - **Status:** Accepted
 - **Decision:** Keep four maintained docs at the repo root:
   - `Decisions.md` (this file)
   - `changelog.md`: the last 30 changes, newest first
   - `archive.md`: the full history, never trimmed
   - `tests.md`: every test the project needs to pass
-  - `related-tests.md`: the tests from `tests.md` that cover the current change; run them before each push
+  - `related tests.md`: the tests from `tests.md` that cover the current change; run them before each push
 - **Why:** Record why things were built this way, and give a repeatable pre-push check while there is no automated test suite.
 
 ---

@@ -18,9 +18,12 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 10 / 30
+Entries: 11 / 30
 
 ---
+
+### 2026-12-10 · `—` · Docs
+Renamed `related-tests.md` → `related tests.md`; links in `tests.md` and `Decisions.md` updated (D-017).
 
 ### 2026-12-10 · `ed18212` · Docs
 Added `related-tests.md`: the tests from `tests.md` that cover the current change, run before each push. Linked from `tests.md` (D-017).

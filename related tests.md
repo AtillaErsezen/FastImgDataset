@@ -13,7 +13,7 @@ The tests from [tests.md](tests.md) that cover **the change being worked on now*
 
 ## Current change
 
-**2026-12-10 · Docs:** added this file (`related-tests.md`) and linked it from `tests.md`, `Decisions.md`, `changelog.md` and `archive.md`. No code changed.
+**2026-12-10 · Docs:** renamed this file from `related-tests.md` to `related tests.md` and updated the links in `tests.md` and `Decisions.md`. No code changed.
 
 | Test | Why |
 |---|---|

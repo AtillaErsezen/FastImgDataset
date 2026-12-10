@@ -37,11 +37,18 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Prototype | 2026-03-21 | 1 |
 | Dataset features | 2026-03-24 | 4 |
 | Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
-| Project docs | 2026-12-08 → 2026-12-10 | 2 |
+| Project docs | 2026-12-08 → 2026-12-10 | 3 |
 
 ---
 
 ## History
+
+### #11 · 2026-12-10 · `—` · Docs
+**Renamed `related-tests.md` → `related tests.md`.**
+- Renamed at the user's request.
+- Updated the link in `tests.md` (now `related%20tests.md`) and the mentions in Decisions D-017.
+- Entry #10 keeps the old name, since it records what happened then.
+- No code changed. Decision: D-017.
 
 ### #10 · 2026-12-10 · `ed18212` · Docs
 **Added `related-tests.md`.**
