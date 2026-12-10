@@ -43,7 +43,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #11 · 2026-12-10 · `—` · Docs
+### #11 · 2026-12-10 · `6fd3c98` · Docs
 **Renamed `related-tests.md` → `related tests.md`.**
 - Renamed at the user's request.
 - Updated the link in `tests.md` (now `related%20tests.md`) and the mentions in Decisions D-017.

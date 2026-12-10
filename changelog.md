@@ -22,7 +22,7 @@ Entries: 11 / 30
 
 ---
 
-### 2026-12-10 · `—` · Docs
+### 2026-12-10 · `6fd3c98` · Docs
 Renamed `related-tests.md` → `related tests.md`; links in `tests.md` and `Decisions.md` updated (D-017).
 
 ### 2026-12-10 · `ed18212` · Docs
