@@ -49,12 +49,15 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-022 | Cancelled or failed downloads give their number back | Accepted | 2026-12-10 |
 | D-023 | Counter updates run one at a time | Accepted | 2026-12-10 |
 | D-024 | Download the image under the cursor, not any image in the parent | Accepted | 2026-12-10 |
-| D-025 | Analyze Dataset button opens an in-browser analysis page | Accepted | 2026-12-10 |
+| D-025 | Analyze Dataset button opens an in-browser analysis page | Superseded by D-032 | 2026-12-10 |
 | D-026 | Replace characters Chrome rejects in every name | Accepted | 2026-12-10 |
 | D-027 | Extension from the URL path or data type; known image types only | Accepted | 2026-12-10 |
 | D-028 | Class label from the URL's `q` first, then the search box | Accepted | 2026-12-10 |
 | D-029 | Skip images that haven't loaded | Accepted | 2026-12-10 |
 | D-030 | Analysis counts real, distinct images and reports problems | Accepted | 2026-12-10 |
+| D-031 | No Save button; every popup change confirms it saved | Accepted | 2026-12-11 |
+| D-032 | Analysis page reads the download folder itself, no picker | Accepted | 2026-12-11 |
+| D-033 | Delete downloads that turn out to be error pages | Accepted | 2026-12-11 |
 
 ---
 
@@ -203,7 +206,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 
 - **Date:** 2026-12-10
 - **Status:** Accepted
-- **Decision:** The **Enable Downloader** checkbox is saved on `change`, and the two text fields on every keystroke. **Save Settings** stays as a manual save with a confirmation. The "Enable Downloader" text is a `<label for>` the checkbox, so clicking the words toggles it.
+- **Decision:** The **Enable Downloader** checkbox is saved on `change`, and the two text fields on every keystroke. **Save Settings** stayed as a manual save with a confirmation, until D-031 removed it. The "Enable Downloader" text is a `<label for>` the checkbox, so clicking the words toggles it.
 - **Why:** Users ticked the box and closed the popup, and the setting was lost. Clicking the label text did nothing, so the toggle looked broken. Answers Q-002.
 
 ## D-019 — Background script owns the ON/OFF badge
@@ -254,7 +257,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 ## D-025 — Analyze Dataset button opens an in-browser analysis page
 
 - **Date:** 2026-12-10
-- **Status:** Accepted
+- **Status:** Superseded by D-032 (the folder picker is gone; the button and page stay)
 - **Decision:** The popup has an **Analyze Dataset** button that opens `analyze.html` in a new tab. The user picks the dataset folder with `showDirectoryPicker()`; `analyze.js` counts it with the same rules and output as `analyze_dataset.py`. **Rescan** re-reads the same folder. No new permissions.
 - **Why:** The user expected the analysis in the popup, not as a script. Extensions can't read the download folder on their own, so the user grants it by picking the folder. It opens in a tab because the picker dialog would close the popup.
 - **Consequences:** The counting rules now live in two places (`analyze.js`, `analyze_dataset.py`); change both together. The folder is asked for on every visit; remembering it in IndexedDB would still need Chrome's re-permission prompt.
@@ -296,6 +299,28 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Decision:** In both `analyze_dataset.py` and `analyze.js`, a file with an image extension counts only if its first bytes are an image signature (JPEG, PNG, GIF, WebP, BMP, AVIF, TIFF, SVG). Identical files (same SHA-256) in a class count once. The report lists duplicates per class, broken files (image name, other content) and images found in more than one class. The Chrome `(1)` line is gone: those files are real images, and true copies now show as duplicates.
 - **Why:** Product goal: "instance count etc. should be accurate". Saved error pages, empty files and repeated downloads inflated counts; one image in two classes is label noise.
 - **Consequences:** Every file is read in full to hash it, so a large dataset takes longer to analyze. Near-duplicates (resized or re-encoded copies) are not detected. The analysis page test checks that the page prints the same lines as the script on the same files.
+
+## D-031 — No Save button; every popup change confirms it saved
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Decision:** The popup has no **Save Settings** button. Ticking the box shows "Downloader ON · saved" / "Downloader OFF · saved"; typing in a field shows "Saved". `popup.html` declares UTF-8 so the `·` shows correctly. **Analyze Dataset** became the blue main button.
+- **Why:** The user read the Save button as still required to turn the downloader on, though every change already saved itself (D-018). A visible confirmation on each change removes the doubt.
+
+## D-032 — Analysis page reads the download folder itself, no picker
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Decision:** `analyze.html` opens and counts straight away. The download folder is the one the extension's newest download went to; the classes are the folders it has saved into there. Each class folder is read from disk through `file://` URLs (folder listings and file bytes via `XMLHttpRequest`), with the same rules and wording as `analyze_dataset.py`. If the folder can't be read, the page says to turn on **Allow access to file URLs**. Supersedes D-025's folder picker.
+- **Why:** The user's browser has no `showDirectoryPicker` ("is not a function"), and they asked to use the browser's download path instead of choosing. Extensions can't read Chrome's download setting, but their own downloads give the path. Counting from the download list alone was tried and rejected: in Chromium its `exists` flag stayed true for deleted files, even after a restart, so counts would be wrong.
+- **Consequences:** Unpacked extensions get file access by default; if a user turns it off, the page explains how to turn it back on. No manifest change. Folders the extension never saved into are ignored (the Python script still counts every subfolder). If the download history is cleared, the page has no folder until the next download.
+
+## D-033 — Delete downloads that turn out to be error pages
+
+- **Date:** 2026-12-11
+- **Status:** Accepted
+- **Decision:** When one of the extension's downloads completes empty or with a `text/*` type, `background.js` deletes the file, removes it from the download list and gives its number back.
+- **Why:** Testing with a real download folder showed that a server answering with an error page leaves `name_003.html` in the class folder (Chrome renames it to `.html`) and uses up a number. Product goal: every saved file is a real image.
 
 ---
 

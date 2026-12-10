@@ -56,7 +56,7 @@ git status --short
 | # | Steps | Expected |
 |---|---|---|
 | S1 | Popup: untick **Enable Downloader**, close the popup. On Google Images, right-click an image. | Normal context menu shows. Nothing downloads. Badge `OFF` (grey). |
-| S2 | Popup: click the words **Enable Downloader** (not the box). | Box gets ticked. Badge `ON` (green) straight away, no Save needed. |
+| S2 | Popup: click the words **Enable Downloader** (not the box). | Box gets ticked. "Downloader ON · saved" shows. Badge `ON` (green) straight away. |
 | S3 | Search `Golden Retriever` on Google Images. Right-click 3 results, one at a time. | No menu, no dialog. Three files: `golden_retriever/golden_retriever_001.<ext>`, `_002`, `_003`. |
 | S4 | Search `cat`. Right-click 1 result. | `cat/cat_001.<ext>`. Numbering is separate per class. |
 | S5 | Back to `golden retriever`. Right-click 1 result. | `golden_retriever_004`: the counter continued. |
@@ -68,18 +68,19 @@ git status --short
 | S11 | Close and reopen the popup. | The checkbox and both fields show the saved values. |
 | S12 | Enabled. Right-click on text or a link (not an image), including text right next to images. | Normal context menu shows. Nothing downloads. |
 | S13 | Popup: type `pets` in **Download Subfolder**, close the popup without Save, reopen it. | `pets` is still there. Clear it again. |
-| S14 | Popup: click **Save Settings**. | "Saved successfully!" (green) for 2 s. |
+| S14 | Popup: untick, tick, then type a letter in **Custom Filename** (clear it after). | There is no Save button. Each change shows "Downloader OFF · saved", "Downloader ON · saved", "Saved", with a proper `·` (not `Â·`). |
 | S15 | Enabled. Open a Google Images tab, reload the extension in `chrome://extensions`, go back to the tab without refreshing and right-click an image. | Normal context menu shows; nothing downloads, no error. After refreshing the tab, right-click downloads again. |
 | S16 | Search `cat`, right-click 1 result (`cat_001`). Right-click a 2nd and cancel it straight away (in the download bubble, or the Save As dialog if it shows). Right-click a 3rd. | The 3rd is `cat_002`: the cancelled download gave its number back. |
 | S17 | Enabled. On Google Images, right-click a result where the cursor is on the result's overlay (hover first so it shows). | The image under the cursor downloads, not a neighbouring one. |
-| S18 | Popup: **Analyze Dataset**. In the new tab, **Choose dataset folder** → pick your dataset folder. Then download 1 more image and click **Rescan**. | Tab opens on the analysis page. Every line matches `python3 analyze_dataset.py <same folder>`: counts, shares, min/max/mean, imbalance, duplicates, broken files, images shared between classes. After Rescan, that class has 1 more. Cancelling the picker shows no error. |
+| S18 | Popup: **Analyze Dataset**. Then add an image of your own to a class folder, put an unrelated folder with images in the download folder, download 1 more image, and click **Refresh**. | Tab opens and counts at once, no folder picker. "Download folder:" is your Chrome download location. Every line matches `python3 analyze_dataset.py <download folder>` for the class folders. After Refresh, the new download and your own image are counted; the unrelated folder is not. With **Allow access to file URLs** off, the page says to turn it on. |
 | S19 | Enabled. Scroll Google Images fast and right-click a result that is still grey (not loaded). | Normal context menu shows; nothing downloads. Once it has loaded, right-click downloads it. |
 | S20 | Search `tiger`. Type `lion` in the search box but don't press Enter. Right-click a result. | Saved under `tiger/`: the class comes from the search you see, not the box. |
 | S21 | On a page whose address has no `q` but has a search box (e.g. a site's own search after editing the address), right-click an image. | The class comes from the search box. |
+| S22 | Right-click an image whose server answers with an error page instead of the image (some sites block direct downloads; open the full-size preview first). | No `.html` file is left in the class folder, and the next image reuses the number. |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S21 pass
+- [ ] S1–S22 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases

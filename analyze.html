@@ -39,12 +39,10 @@
             background: #3367d6;
         }
 
-        #rescanBtn {
-            background: #5f6368;
-        }
-
-        #rescanBtn:hover {
-            background: #3c4043;
+        #folder {
+            font-size: 13px;
+            color: #444;
+            word-break: break-all;
         }
 
         #summary {
@@ -106,11 +104,12 @@
 
 <body>
     <h1>Analyze Dataset</h1>
-    <p class="hint">Choose the folder that holds your class folders (one subfolder per class). Images are counted in your
-        browser; nothing is uploaded. A file counts once, and only if it really is an image.</p>
+    <p class="hint">Counts the images in the class folders this extension saved to your download folder, read straight
+        from disk, including images you added yourself. A file counts once, and only if it really is an image. Other
+        folders in your download folder are ignored.</p>
 
-    <button id="chooseBtn">Choose dataset folder</button>
-    <button id="rescanBtn" hidden>Rescan</button>
+    <button id="refreshBtn">Refresh</button>
+    <p id="folder" hidden></p>
 
     <p id="error" role="alert" hidden></p>
     <p id="summary" hidden></p>

@@ -18,9 +18,12 @@ Short summary. Files touched. Related decision (D-xxx), if any.
 
 Types: **Added** · **Changed** · **Fixed** · **Removed** · **Docs** · **Chore**
 
-Entries: 17 / 30
+Entries: 18 / 30
 
 ---
+
+### 2026-12-11 · `—` · Changed / Fixed
+Analysis page needs no folder picker: it finds the download folder from the extension's downloads and reads the class folders from disk. Popup has no Save button; each change shows it saved (and `·` displays correctly). Error-page downloads are deleted and their number reused. `analyze.html`, `analyze.js`, `popup.html`, `popup.js`, `background.js`, README; tests S2, S14, S18, S22 (D-031 to D-033).
 
 ### 2026-12-10 · `358e66b` · Fixed / Changed
 Accuracy pass for the product goal: safe class names (no nested folders or failed downloads), extensions from the URL path or data type, class from the URL before the search box, unloaded placeholders skipped. Analysis counts only real, distinct images and lists duplicates, broken files and images in several classes. `background.js`, `content.js`, `analyze_dataset.py`, `analyze.js`, `analyze.html`; tests S19–S21, E4, E6, E7, E10 (D-026 to D-030).

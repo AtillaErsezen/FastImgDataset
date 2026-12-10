@@ -2,6 +2,7 @@
 <html>
 
 <head>
+    <meta charset="utf-8">
     <style>
         body {
             width: 220px;
@@ -43,20 +44,12 @@
             color: white;
         }
 
-        #saveBtn {
+        #analyzeBtn {
             background: #4285f4;
         }
 
-        #saveBtn:hover {
-            background: #3367d6;
-        }
-
-        #analyzeBtn {
-            background: #5f6368;
-        }
-
         #analyzeBtn:hover {
-            background: #3c4043;
+            background: #3367d6;
         }
 
         #resetBtn {
@@ -89,10 +82,9 @@
     <input type="text" id="fileName" placeholder="Leave blank for Auto-Name">
     <p style="font-size: 11px; color: #666; margin-top: -10px;">If blank, uses Search Query + Counter.</p>
 
-    <button id="saveBtn">Save Settings</button>
     <button id="analyzeBtn">Analyze Dataset</button>
     <button id="resetBtn">Reset All Counters</button>
-    <div id="status">Saved successfully!</div>
+    <div id="status" role="status" aria-live="polite"></div>
 
     <script src="popup.js"></script>
 </body>

@@ -29,10 +29,19 @@ function releaseNumber(baseName, count) {
 chrome.downloads.onChanged.addListener(({ id, state }) => {
     if (!state || state.current === 'in_progress') return;
     const key = 'download_' + id;
-    chrome.storage.session.get(key, (res) => {
+    chrome.storage.session.get(key, async (res) => {
         if (!res[key]) return;
         chrome.storage.session.remove(key);
-        if (state.current === 'interrupted') releaseNumber(res[key].baseName, res[key].count);
+        if (state.current === 'interrupted') return releaseNumber(res[key].baseName, res[key].count);
+        // A server can answer with an error page instead of the image: delete it so the dataset holds only images
+        const [item] = await chrome.downloads.search({ id });
+        if (item && (!item.fileSize || /^text\//.test(item.mime || ''))) {
+            try {
+                await chrome.downloads.removeFile(id);
+                await chrome.downloads.erase({ id });
+            } catch (e) { console.error(e); }
+            releaseNumber(res[key].baseName, res[key].count);
+        }
     });
 });
 

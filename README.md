@@ -37,7 +37,7 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 
 1. Click the extension icon and check **Enable Downloader**
 2. Optionally set a custom **Download Subfolder** or **Custom Filename**; leave either blank to auto-derive it from your search query
-   Settings save as you change them, so you can just close the popup. **Save Settings** saves too and shows a confirmation
+   Every change saves itself (the popup says "saved"), so there is no Save button; just close the popup
 3. Go to [Google Images](https://images.google.com), search for a class (e.g. `golden retriever`), and right-click any result to download it instantly
 4. Click **Analyze Dataset** to see how many images each class has (see below)
 5. Use **Reset All Counters** in the popup to restart numbering at `001`
@@ -46,7 +46,9 @@ Downloads land in `<folder>/<filename>_<counter>.<ext>`, relative to Chrome's co
 
 ## Analyze your dataset
 
-Click **Analyze Dataset** in the popup. A page opens in a new tab; click **Choose dataset folder** and pick the folder that holds your class folders. It shows each class's image count, its share with a bar, min / max / mean and the imbalance ratio. A file counts as one image only if its content really is an image, and identical files count once. It also lists duplicates, broken downloads (files named like images that aren't), and images that appear in more than one class. **Rescan** updates it after you download more. Everything is counted in your browser; nothing is uploaded. Chrome asks you to pick the folder each time you open the page, because extensions can't read your files without it.
+Click **Analyze Dataset** in the popup. A page opens in a new tab and counts your dataset straight away: it finds your download folder from the images this extension saved, and reads the class folders it created there from disk, including images you added yourself. It shows each class's image count, its share with a bar, min / max / mean and the imbalance ratio. A file counts as one image only if its content really is an image, and identical files count once. It also lists duplicates, broken downloads (files named like images that aren't), and images that appear in more than one class. **Refresh** updates it after you download more. Everything is counted in your browser; nothing is uploaded.
+
+To read the folder, the extension needs **Allow access to file URLs**, which Chrome turns on by default for extensions loaded with **Load unpacked**. If the page says it can't read the folder, turn it on in `chrome://extensions` → **Details**. Other folders in your download folder are ignored. A download that turns out to be an error page instead of an image is deleted at once and its number reused, so it never lands in the dataset.
 
 The same report is available from the command line with `analyze_dataset.py`, which needs Python 3 and nothing else.
 
@@ -76,7 +78,7 @@ Point it at the folder that holds your class folders. Every subfolder with at le
 - It reads the current Google search query from the search box (or the URL's `q` parameter) and messages the background script
 - `background.js` resolves the folder/filename (manual settings take priority, otherwise the search query), increments a per-class counter in `chrome.storage.local`, and triggers the download via the `chrome.downloads` API
 - `popup.js`/`popup.html` provide the settings UI for the on/off toggle, folder/filename overrides, counter reset, and the **Analyze Dataset** button
-- `analyze.html`/`analyze.js` count the images in a folder you pick, using the browser's File System Access API
+- `analyze.html`/`analyze.js` find the download folder from the extension's downloads and read the class folders through `file://` URLs
 
 ## Permissions
 

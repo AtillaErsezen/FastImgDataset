@@ -39,12 +39,22 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
 | Project docs | 2026-12-08 → 2026-12-10 | 3 |
 | Toggle fixes | 2026-12-10 | 1 |
-| Dataset analysis | 2026-12-10 | 2 |
+| Dataset analysis | 2026-12-10 → 2026-12-11 | 3 |
 | Counter fixes | 2026-12-10 | 2 |
 
 ---
 
 ## History
+
+### #18 · 2026-12-11 · `—` · Changed / Fixed
+**Analysis without a folder picker; popup without a Save button.**
+- Reported: "Couldn't open the folder: window.showDirectoryPicker is not a function"; the user asked to use the browser's download path instead, and for the Enable Downloader checkbox not to need Save Settings.
+- `analyze.js` / `analyze.html`: no picker. The download folder and class folders come from the extension's own downloads (`chrome.downloads.search`, `byExtensionId`); folders are listed and files read through `file://` with `XMLHttpRequest`, then counted with the D-030 rules. **Refresh** replaces Choose/Rescan. If file access is off, the page explains how to turn it on.
+- Tried first and dropped: counting from the download list's `exists` flag. In Chromium it stayed `true` for a deleted file, even after a restart.
+- `background.js`: a completed download that is empty or `text/*` (an error page, which Chrome saves as `.html`) is deleted, erased from the list and its number reused (D-033).
+- `popup.html` / `popup.js`: Save Settings removed; each change shows "Downloader ON · saved", "Downloader OFF · saved" or "Saved". Added `<meta charset="utf-8">`: without it the `·` showed as `Â·`.
+- Checked end to end with Chromium started on a real download folder: the extension downloaded into `cat/` and `dog/` (with a repeat, an image in both classes, a data: image and an error page). Then a file was deleted, an own image and a broken file added. The page's rows, stats and problem lines equal `analyze_dataset.py` on that folder; Refresh counts a new download and ignores an unrelated folder; the error page was removed with its number reused; the file-access message shows when reading fails. The 27-case suite still passes.
+- Decisions D-031 to D-033; D-025 superseded.
 
 ### #17 · 2026-12-10 · `358e66b` · Fixed / Changed
 **Accuracy pass against the product goal.**
