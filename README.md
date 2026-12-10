@@ -18,8 +18,9 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 ## Features
 
 - **One-click download** — right-click an image to save it immediately, no context menu or save dialog
-- **Auto-folder naming** — subfolder defaults to your Google search query (lowercased, spaces → underscores), so each class gets its own folder automatically
-- **Auto-file naming** — files are named `<query>_001.jpg`, `<query>_002.jpg`, etc., with the counter tracked per class
+- **Auto-folder naming** — subfolder defaults to your Google search query (lowercased, spaces → underscores, characters that aren't allowed in file names → underscores), so each class gets its own folder automatically. The query comes from the address bar (or the search box if the address has none), so it matches the results you see
+- **Auto-file naming** — files are named `<query>_001.jpg`, `<query>_002.jpg`, etc., with the counter tracked per class. The extension comes from the image's address (`.png`, `.webp`, …), or `.jpg` when it has none
+- **No placeholders** — thumbnails that haven't loaded yet are skipped (the normal menu shows), so no empty images get into the dataset
 - **Manual overrides** — set a custom subfolder and/or filename from the popup when you don't want the search query used
 - **Counter reset** — reset all numbering back to `001` from the popup
 - **On/off toggle** — enable only when you want it; badge shows ON/OFF at a glance
@@ -45,7 +46,7 @@ Downloads land in `<folder>/<filename>_<counter>.<ext>`, relative to Chrome's co
 
 ## Analyze your dataset
 
-Click **Analyze Dataset** in the popup. A page opens in a new tab; click **Choose dataset folder** and pick the folder that holds your class folders. It shows each class's image count, its share with a bar, min / max / mean, the imbalance ratio and Chrome's `(1)` duplicates. **Rescan** updates it after you download more. Everything is counted in your browser; nothing is uploaded. Chrome asks you to pick the folder each time you open the page, because extensions can't read your files without it.
+Click **Analyze Dataset** in the popup. A page opens in a new tab; click **Choose dataset folder** and pick the folder that holds your class folders. It shows each class's image count, its share with a bar, min / max / mean and the imbalance ratio. A file counts as one image only if its content really is an image, and identical files count once. It also lists duplicates, broken downloads (files named like images that aren't), and images that appear in more than one class. **Rescan** updates it after you download more. Everything is counted in your browser; nothing is uploaded. Chrome asks you to pick the folder each time you open the page, because extensions can't read your files without it.
 
 The same report is available from the command line with `analyze_dataset.py`, which needs Python 3 and nothing else.
 
@@ -54,18 +55,20 @@ python3 analyze_dataset.py ~/Downloads/my_dataset
 ```
 
 ```
-Dataset: /home/you/Downloads/my_dataset  (3 classes, 113 images)
+Dataset: /home/you/Downloads/my_dataset  (3 classes, 112 images)
 
 class              count   share
-golden_retriever      60   53.1%  ██████████████████████████████
-cat                   41   36.3%  ████████████████████
-red_apple             12   10.6%  ██████
+golden_retriever      60   53.6%  ██████████████████████████████
+cat                   40   35.7%  ████████████████████
+red_apple             12   10.7%  ██████
 
-min 12 · max 60 · mean 37.7 · imbalance (max/min) 5.0x
-Chrome duplicates ("name (1).jpg"): 1 in cat
+min 12 · max 60 · mean 37.3 · imbalance (max/min) 5.0x
+Duplicates (same content, counted once): 1 in cat
+Not images (broken downloads, not counted): 1: red_apple/red_apple_007.jpg
+Same image in more than one class: 1: cat/cat_012.jpg = red_apple/red_apple_003.jpg
 ```
 
-Point it at the folder that holds your class folders. Every subfolder with at least one image counts as a class, so a folder that also holds unrelated downloads will list those too. Set Chrome's download location to a dedicated dataset folder to keep them apart. It counts the files actually on disk, so deleted images and Chrome's `(1)` duplicates are reflected, unlike the extension's counters.
+Point it at the folder that holds your class folders. Every subfolder with at least one image counts as a class, so a folder that also holds unrelated downloads will list those too. Set Chrome's download location to a dedicated dataset folder to keep them apart. It counts the files actually on disk, so deleted images are reflected, unlike the extension's counters. Delete the broken files it lists, and decide which class a shared image belongs to.
 
 ## How it works
 

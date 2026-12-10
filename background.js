@@ -36,6 +36,28 @@ chrome.downloads.onChanged.addListener(({ id, state }) => {
     });
 });
 
+// Chrome rejects these characters in file names, and "/" would nest folders inside a class
+const safeName = (s) => s.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^[._\s]+|[._\s]+$/g, '');
+// Class labels from the search query: lowercase, whitespace runs become "_"
+const label = (q) => safeName(q.toLowerCase().replace(/\s+/g, '_'));
+
+const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'svg', 'tif', 'tiff', 'jfif'];
+// Extension from a data: URL's type or the URL path's last segment; anything else saves as .jpg
+function extensionFor(url) {
+    let ext = '';
+    const data = url.match(/^data:image\/([\w+.-]+)/i);
+    if (data) {
+        ext = data[1].replace('svg+xml', 'svg');
+    } else {
+        try {
+            const file = new URL(url).pathname.split('/').pop();
+            if (file.includes('.')) ext = file.split('.').pop();
+        } catch (e) { /* not a valid URL: keep .jpg */ }
+    }
+    ext = ext.toLowerCase();
+    return IMAGE_EXTS.includes(ext) ? '.' + ext : '.jpg';
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'downloadImage') {
         // Fetch settings AND the current counters from storage
@@ -43,14 +65,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             const res = await chrome.storage.local.get(['folderName', 'fileName', 'counters']);
 
             // 1. Determine Folder Name (Manual or Search Query)
-            let folder = (res.folderName && res.folderName.trim() !== '')
-                ? res.folderName.trim()
-                : (request.query ? request.query.toLowerCase().replace(/\s+/g, '_') : 'unsorted');
+            let folder = safeName(res.folderName || '') || label(request.query || '') || 'unsorted';
 
             // 2. Determine Base Filename (Manual or Search Query)
-            let baseName = (res.fileName && res.fileName.trim() !== '')
-                ? res.fileName.trim()
-                : (request.query ? request.query.toLowerCase().replace(/\s+/g, '_') : 'image');
+            let baseName = safeName(res.fileName || '') || label(request.query || '') || 'image';
 
             // 3. Handle Auto-Increment Counter
             let counters = res.counters || {};
@@ -65,14 +83,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             const paddedCount = String(currentCount).padStart(3, '0');
 
             // 5. Determine Extension
-            let extension = '.jpg';
-            if (!request.url.startsWith('data:')) {
-                const parts = request.url.split('.');
-                if (parts.length > 1) {
-                    const ext = parts.pop().split(/[#?]/)[0];
-                    if (ext.length <= 4) extension = '.' + ext;
-                }
-            }
+            const extension = extensionFor(request.url);
 
             // Final Path: folder/baseName_001.jpg
             const finalPath = `${folder}/${baseName}_${paddedCount}${extension}`;

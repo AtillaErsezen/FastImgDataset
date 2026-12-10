@@ -38,7 +38,7 @@ git status --short
 
 - [ ] JS syntax OK
 - [ ] `manifest.json` is valid JSON
-- [ ] `test_analyze_dataset` passes: per-class counts, shares, imbalance, Chrome duplicates; skips non-images, hidden and empty folders
+- [ ] `test_analyze_dataset` passes: counts only real images (by content), identical files once; reports duplicates, broken files and images shared between classes; shares and imbalance; skips hidden and empty folders
 - [ ] `git status` shows only the files you meant to change. No `.DS_Store`, downloaded test images or secrets.
 - [ ] No leftover `console.log` / `debugger` you didn't mean to ship: `grep -n "console.log\|debugger" *.js`
 
@@ -72,11 +72,14 @@ git status --short
 | S15 | Enabled. Open a Google Images tab, reload the extension in `chrome://extensions`, go back to the tab without refreshing and right-click an image. | Normal context menu shows; nothing downloads, no error. After refreshing the tab, right-click downloads again. |
 | S16 | Search `cat`, right-click 1 result (`cat_001`). Right-click a 2nd and cancel it straight away (in the download bubble, or the Save As dialog if it shows). Right-click a 3rd. | The 3rd is `cat_002`: the cancelled download gave its number back. |
 | S17 | Enabled. On Google Images, right-click a result where the cursor is on the result's overlay (hover first so it shows). | The image under the cursor downloads, not a neighbouring one. |
-| S18 | Popup: **Analyze Dataset**. In the new tab, **Choose dataset folder** → pick your dataset folder. Then download 1 more image and click **Rescan**. | Tab opens on the analysis page. Counts, shares, min/max/mean, imbalance and duplicates match `python3 analyze_dataset.py <same folder>`. After Rescan, that class has 1 more. Cancelling the picker shows no error. |
+| S18 | Popup: **Analyze Dataset**. In the new tab, **Choose dataset folder** → pick your dataset folder. Then download 1 more image and click **Rescan**. | Tab opens on the analysis page. Every line matches `python3 analyze_dataset.py <same folder>`: counts, shares, min/max/mean, imbalance, duplicates, broken files, images shared between classes. After Rescan, that class has 1 more. Cancelling the picker shows no error. |
+| S19 | Enabled. Scroll Google Images fast and right-click a result that is still grey (not loaded). | Normal context menu shows; nothing downloads. Once it has loaded, right-click downloads it. |
+| S20 | Search `tiger`. Type `lion` in the search box but don't press Enter. Right-click a result. | Saved under `tiger/`: the class comes from the search you see, not the box. |
+| S21 | On a page whose address has no `q` but has a search box (e.g. a site's own search after editing the address), right-click an image. | The class comes from the search box. |
 
 Check results in `chrome://downloads` (the full path is shown under each file) or in the download folder.
 
-- [ ] S1–S18 pass
+- [ ] S1–S21 pass
 - [ ] Service worker console and page console have no new errors
 
 ## 3. Naming and counter edge cases
@@ -88,12 +91,13 @@ Run these when you touch naming, counters or extension detection. Rows marked **
 | E1 | Search `  red   apple  ` (extra spaces). Right-click. | `red_apple/red_apple_001`: trimmed, spaces collapsed to one `_`. |
 | E2 | Search `RED Apple`. | Same folder as E1 (lowercased). |
 | E3 | A `.png` or `.webp` image with a direct URL (open the full-size preview, then right-click). | Extension kept (`.png` / `.webp`). |
-| E4 | A Google thumbnail (`encrypted-tbn0.gstatic.com/images?q=…` or a `data:` URL). | Saved as `.jpg`. |
+| E4 | A Google thumbnail: `encrypted-tbn0.gstatic.com/images?q=…`, and a `data:image/png` or `data:image/webp` one. | No extension in the URL → `.jpg`. `data:` URLs keep their type (`.png`, `.webp`). |
 | E5 | Right-click 5 images as fast as possible. | Five different numbers, `_001` to `_005`. No `(1)` duplicates. |
-| E6 | Search `cats/dogs`. Right-click. | **Known issue Q-004:** creates nested `cats/dogs/` folders. |
-| E7 | Search `what is a cat?`. Right-click. | **Known issue Q-004:** the download fails (invalid filename) and shows as failed in `chrome://downloads`. |
+| E6 | Search `cats/dogs`. Right-click. | One folder: `cats_dogs/cats_dogs_001.<ext>`. |
+| E7 | Search `what is a "cat"?`. Right-click. | Downloads as `what_is_a__cat/what_is_a__cat_001.<ext>` (each unsafe character → `_`, trailing ones dropped). |
 | E8 | Fully quit and restart Chrome with the downloader enabled. | Badge shows `ON`. Right-click download still works. |
 | E9 | Right-click 2 images that download slowly, cancel the **first** after the second has started. | The gap stays (`_002` missing, next is `_004`): only the newest number can be given back without clashing with a saved file. |
+| E10 | Popup: **Download Subfolder** `pets/cats`. Right-click. Then clear it. | One folder `pets_cats/`, not nested folders. |
 
 ## 4. Docs check
 

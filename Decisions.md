@@ -2,6 +2,14 @@
 
 Product and technical decisions for **One-Click Image Downloader** (FastImgDataset), the Chrome extension for building image-classification datasets from Google Images.
 
+## Product goal
+
+*Set by the project owner, 2026-12-10. Every decision below should serve it.*
+
+1. **Fast:** users download images from Google Images quickly, one right-click per image.
+2. **Multi-class datasets:** users quickly build an image dataset with several classes, one folder per class.
+3. **Accurate:** the dataset and its analysis are correct. Every saved file is a real image, under the right class and name, and the instance count per class is exact.
+
 ## How to use this file
 
 - Add a new entry when a product or design choice is made, or when an earlier one changes.
@@ -30,7 +38,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-011 | Name files with a Unix timestamp | Superseded by D-012 | 2026-03-24 |
 | D-012 | Name files with a zero-padded per-class counter | Accepted | 2026-03-24 |
 | D-013 | Counters can be reset from the popup, with a confirm | Accepted | 2026-03-24 |
-| D-014 | File extension taken from the URL, default `.jpg` | Accepted | 2026-03-24 |
+| D-014 | File extension taken from the URL, default `.jpg` | Superseded by D-027 | 2026-03-24 |
 | D-015 | Content script runs on all URLs | Accepted | 2026-03-21 |
 | D-016 | MIT license, README, demo video | Accepted | 2026-09-20 |
 | D-017 | Keep project docs: Decisions, changelog, archive, tests, related tests | Accepted | 2026-12-08 |
@@ -42,6 +50,11 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-023 | Counter updates run one at a time | Accepted | 2026-12-10 |
 | D-024 | Download the image under the cursor, not any image in the parent | Accepted | 2026-12-10 |
 | D-025 | Analyze Dataset button opens an in-browser analysis page | Accepted | 2026-12-10 |
+| D-026 | Replace characters Chrome rejects in every name | Accepted | 2026-12-10 |
+| D-027 | Extension from the URL path or data type; known image types only | Accepted | 2026-12-10 |
+| D-028 | Class label from the URL's `q` first, then the search box | Accepted | 2026-12-10 |
+| D-029 | Skip images that haven't loaded | Accepted | 2026-12-10 |
+| D-030 | Analysis counts real, distinct images and reports problems | Accepted | 2026-12-10 |
 
 ---
 
@@ -99,7 +112,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** Auto-derived folder and file names are lowercased and runs of whitespace become `_` (`Golden Retriever` → `golden_retriever`).
 - **Why:** "for classification tool friendliness". *(commit)*
-- **Consequences:** Only whitespace is replaced. Characters like `/ : * ? " < > |` pass through, and manual names are only trimmed. See Q-004.
+- **Consequences:** Only whitespace was replaced, so `/ : * ? " < > |` passed through (Q-004) until D-026.
 
 ## D-008 — Drop the `QuickSaves` default folder; fall back to `unsorted`
 
@@ -154,10 +167,10 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 ## D-014 — File extension taken from the URL, default `.jpg`
 
 - **Date:** 2026-03-24 (`c57d2fe`)
-- **Status:** Accepted
+- **Status:** Superseded by D-027
 - **Decision:** Take the text after the URL's last `.` (minus query/hash) if it is 4 characters or fewer; otherwise use `.jpg`. `data:` URLs always get `.jpg`.
 - **Why:** Google thumbnails often have no extension and most are JPEG. *(inferred)*
-- **Consequences:** A `data:image/png` thumbnail is saved as `.jpg`. Short hosts can yield a bad extension (`https://x.co/a` → `.co/a`). See Q-005.
+- **Consequences:** A `data:image/png` thumbnail was saved as `.jpg`, and short hosts gave a bad extension (`https://x.co/a` → `.co/a`) (Q-005), until D-027.
 
 ## D-015 — Content script runs on all URLs
 
@@ -246,6 +259,44 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Why:** The user expected the analysis in the popup, not as a script. Extensions can't read the download folder on their own, so the user grants it by picking the folder. It opens in a tab because the picker dialog would close the popup.
 - **Consequences:** The counting rules now live in two places (`analyze.js`, `analyze_dataset.py`); change both together. The folder is asked for on every visit; remembering it in IndexedDB would still need Chrome's re-permission prompt.
 
+## D-026 — Replace characters Chrome rejects in every name
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** In the folder and base file name, `/ \ : * ? " < > |` and control characters become `_`, and leading/trailing dots, underscores and spaces are dropped. This applies to search-query labels and manual fields alike; manual names keep their case. A name that ends up empty falls back to `unsorted` / `image`.
+- **Why:** Product goal "accurate": a `/` split one class across nested folders and `?` made downloads fail. Answers Q-004.
+- **Consequences:** A manual folder like `pets/cats` is now one folder `pets_cats`; nested manual folders are no longer possible.
+
+## D-027 — Extension from the URL path or data type; known image types only
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** `data:image/<type>` URLs use their type (`svg+xml` → `svg`). Other URLs use the last path segment's extension, ignoring host, query and hash. Only `jpg jpeg png gif webp bmp avif svg tif tiff jfif` are kept; anything else saves as `.jpg`. Supersedes D-014.
+- **Why:** `https://x.co/a` gave `.co/a` (a stray folder) and PNG/WebP data thumbnails were saved as `.jpg`. Answers Q-005.
+- **Consequences:** A URL without an extension (most Google thumbnails) is still saved as `.jpg` whatever its real type. Image loaders read the content, and the analysis checks content, so counts stay right.
+
+## D-028 — Class label from the URL's `q` first, then the search box
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** The query is the URL's `q` parameter; only if there is none, the value of the page's `[name="q"]` element (Google's search box is a `<textarea>`, other sites use `<input>`).
+- **Why:** The URL always matches the results on screen, while a box can hold a search the user hasn't run yet. The old code read `input[name="q"]` first: on Google it never matched (the box is a `<textarea>`), so Google already used the URL; on sites with an `<input>` an unsubmitted search could mislabel images. The new order fixes those sites and keeps a box fallback for pages without `q`.
+
+## D-029 — Skip images that haven't loaded
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** Right-click only downloads an image that has finished loading and is wider than 1 px; otherwise the normal menu shows.
+- **Why:** Google shows a 1×1 placeholder until a thumbnail loads; saving it added a fake instance to the class.
+
+## D-030 — Analysis counts real, distinct images and reports problems
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** In both `analyze_dataset.py` and `analyze.js`, a file with an image extension counts only if its first bytes are an image signature (JPEG, PNG, GIF, WebP, BMP, AVIF, TIFF, SVG). Identical files (same SHA-256) in a class count once. The report lists duplicates per class, broken files (image name, other content) and images found in more than one class. The Chrome `(1)` line is gone: those files are real images, and true copies now show as duplicates.
+- **Why:** Product goal: "instance count etc. should be accurate". Saved error pages, empty files and repeated downloads inflated counts; one image in two classes is label noise.
+- **Consequences:** Every file is read in full to hash it, so a large dataset takes longer to analyze. Near-duplicates (resized or re-encoded copies) are not detected. The analysis page test checks that the page prints the same lines as the script on the same files.
+
 ---
 
 ## Open questions
@@ -257,7 +308,7 @@ Known gaps found while writing this file. Each needs a decision; when one is mad
 | Q-001 | ~~Restore the badge on install / browser start?~~ Answered by D-019. | `onInstalled` was removed in `03cc821`; there is no `onStartup`. The badge is blank until the first Save, and blank again after restart even if `isActive` is true. |
 | Q-002 | ~~Apply the on/off checkbox immediately?~~ Answered by D-018. | Today it only takes effect after **Save Settings**. |
 | Q-003 | ~~Make counter increments safe under rapid clicks?~~ Answered by D-023. | Two right-clicks before `storage.set` finishes read the same count. Chrome then uniquifies (`_004 (1).jpg`) instead of producing `_005`. |
-| Q-004 | Sanitize every name fully? | Strip or replace `/ \ : * ? " < > |` in the query and manual fields. A query with `/` currently creates nested folders; other characters make the download fail. |
-| Q-005 | Better extension detection? | Use the response MIME type or the `data:` header, and only accept known image extensions. |
+| Q-004 | ~~Sanitize every name fully?~~ Answered by D-026. | Strip or replace `/ \ : * ? " < > |` in the query and manual fields. A query with `/` currently creates nested folders; other characters make the download fail. |
+| Q-005 | ~~Better extension detection?~~ Answered by D-027. | Use the response MIME type or the `data:` header, and only accept known image extensions. |
 | Q-006 | Limit the content script to Google Images? | Trade-off: works anywhere vs. hijacking right-click on every site while on. |
 | Q-007 | Version bumps? | `manifest.json` has been `1.0` since the first commit. |

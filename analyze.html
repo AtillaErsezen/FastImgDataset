@@ -89,7 +89,9 @@
         }
 
         #stats,
-        #dups {
+        #dups,
+        #broken,
+        #shared {
             font-size: 13px;
             color: #444;
             margin: 12px 0 0;
@@ -105,7 +107,7 @@
 <body>
     <h1>Analyze Dataset</h1>
     <p class="hint">Choose the folder that holds your class folders (one subfolder per class). Images are counted in your
-        browser; nothing is uploaded.</p>
+        browser; nothing is uploaded. A file counts once, and only if it really is an image.</p>
 
     <button id="chooseBtn">Choose dataset folder</button>
     <button id="rescanBtn" hidden>Rescan</button>
@@ -125,6 +127,8 @@
     </table>
     <p id="stats" hidden></p>
     <p id="dups" hidden></p>
+    <p id="broken" hidden></p>
+    <p id="shared" hidden></p>
 
     <script src="analyze.js"></script>
 </body>

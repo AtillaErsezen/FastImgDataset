@@ -46,6 +46,16 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
+### #17 · 2026-12-10 · `—` · Fixed / Changed
+**Accuracy pass against the product goal.**
+- Goal recorded at the top of `Decisions.md`: fast downloads from Google Images, quick multi-class datasets, accurate files and counts.
+- `background.js`: `safeName()` / `label()` replace characters Chrome rejects (D-026); `extensionFor()` uses the data type or the path's extension, known image types only (D-027).
+- `content.js`: class from the URL's `q` first, then `[name="q"]` (D-028); only loaded images wider than 1 px are downloaded (D-029).
+- `analyze_dataset.py` / `analyze.js` / `analyze.html`: count by content signature, identical files once; report duplicates, broken files and images shared between classes; drop the Chrome `(1)` line (D-030). The two produce the same lines on the same files.
+- Tests: `test_analyze_dataset.py` rewritten around a shared fixture (3 tests). `tests.md`: new S19–S21, E10; E4, E6, E7 now expect fixed behaviour; S18 compares every line with the script.
+- Checked: 16 helper cases for names and extensions; Python unit tests; the Chromium suite; the analysis page against `analyze_dataset.py` on the shared fixture.
+- Decisions D-026 to D-030; D-014 superseded; Q-004, Q-005 answered.
+
 ### #16 · 2026-12-10 · `83a79b1` · Added
 **Added the Analyze Dataset button.**
 - Asked for: the user expected an Analyze Dataset button in the popup; the analysis only existed as `analyze_dataset.py`.
