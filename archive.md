@@ -16,8 +16,8 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 |---|---|
 | Name | One-Click Image Downloader (repo: `FastImgDataset`) |
 | What | Chrome extension (Manifest V3) that downloads an image on right-click, sorted into a per-class folder named after the Google search query |
-| Stack | Vanilla JavaScript, no build step, no dependencies |
-| Files | `manifest.json`, `background.js` (service worker), `content.js` (content script), `popup.html` / `popup.js` (settings), `assets/` (demo media) |
+| Stack | Vanilla JavaScript, no build step, no dependencies; Python 3 standard library for the analysis script |
+| Files | `manifest.json`, `background.js` (service worker), `content.js` (content script), `popup.html` / `popup.js` (settings), `analyze_dataset.py` + `test_analyze_dataset.py` (dataset analysis), `assets/` (demo media) |
 | Permissions | `downloads`, `storage` |
 | Storage keys (`chrome.storage.local`) | `isActive`, `folderName`, `fileName`, `counters` |
 | Output | `<Chrome downloads>/<folder>/<base>_<NNN>.<ext>` |
@@ -39,10 +39,19 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 | Docs & release prep | 2026-09-20 → 2026-10-27 | 3 |
 | Project docs | 2026-12-08 → 2026-12-10 | 3 |
 | Toggle fixes | 2026-12-10 | 1 |
+| Dataset analysis | 2026-12-10 | 1 |
 
 ---
 
 ## History
+
+### #13 · 2026-12-10 · `—` · Added
+**Added dataset analysis script.**
+- Asked for: code showing each class's item count and the distribution. It had never been written; the user chose a script that scans the folder over a popup panel.
+- `analyze_dataset.py <folder>`: one class per subfolder with images; counts image files only (`.jpg .jpeg .png .gif .webp .bmp .avif .tif .tiff .jfif .svg`, any case), skips hidden folders. Prints count, share and a 30-wide bar per class (largest first), then min, max, mean and the max/min imbalance ratio, and Chrome `name (1).ext` duplicates per class.
+- `test_analyze_dataset.py`: 2 `unittest` cases on a temp folder. Added to `tests.md` §1.
+- README: "Analyze your dataset" section with an example. `.gitignore`: `__pycache__/`.
+- Decision: D-021.
 
 ### #12 · 2026-12-10 · `5c9b304` · Fixed
 **Fixed the Enable Downloader toggle and settings being lost when the popup closes.**

@@ -37,6 +37,7 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 | D-018 | Popup settings save as they change | Accepted | 2026-12-10 |
 | D-019 | Background script owns the ON/OFF badge | Accepted | 2026-12-10 |
 | D-020 | Tabs open before a (re)load keep the normal right-click | Accepted | 2026-12-10 |
+| D-021 | Dataset analysis is a stdlib Python script that scans the folder | Accepted | 2026-12-10 |
 
 ---
 
@@ -200,6 +201,14 @@ Statuses: **Accepted** · **Superseded** · **Proposed** · **Rejected**
 - **Status:** Accepted
 - **Decision:** If the content script has lost its connection to the extension (`chrome.runtime.id` is gone), the right-click is left alone. Users refresh the tab, as the README now says.
 - **Why:** After **Load unpacked** or a reload, tabs that were already open have no content script or a disconnected one. The old one still blocked the menu but could not send the download, so right-click did nothing. Injecting scripts into open tabs would need the extra `scripting` permission.
+
+## D-021 — Dataset analysis is a stdlib Python script that scans the folder
+
+- **Date:** 2026-12-10
+- **Status:** Accepted
+- **Decision:** `analyze_dataset.py <folder>` counts image files per class subfolder and prints count, share, a bar, min/max/mean, the imbalance ratio and Chrome `(1)` duplicates. Standard library only; tested by `test_analyze_dataset.py` (`unittest`).
+- **Why:** Chosen by the user over a popup panel. Files on disk are the real dataset; the extension's counters drift once images are deleted or counters reset. Python is what the training side of an image-classification project already uses.
+- **Consequences:** The repo now has Python next to the extension; `.gitignore` ignores `__pycache__/`. Any subfolder with images counts as a class, so the folder must hold only the dataset.
 
 ---
 

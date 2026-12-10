@@ -15,17 +15,12 @@ The tests from [tests.md](tests.md) that cover **the change being worked on now*
 
 ## Current change
 
-**2026-12-10 · Fixed:** the Enable Downloader toggle (label click, save on change), badge on install/start, and stale tabs after a reload. `popup.html`, `popup.js`, `background.js`, `content.js` (D-018, D-019, D-020).
+**2026-12-10 · Added:** `analyze_dataset.py`, per-class image counts and distribution (D-021).
 
 | Test | Why |
 |---|---|
-| [§1 Static checks](tests.md#1-static-checks-10-s) | Every push |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S1, S2, S11, S13, S14 | Toggle, label click, save on change and on Save |
-| [§2](tests.md#2-smoke-test-in-chrome-5-min) S3, S12, S15 | Right-click handling in `content.js` changed |
-| [§3](tests.md#3-naming-and-counter-edge-cases) E8 | Badge restored after restart |
+| [§1 Static checks](tests.md#1-static-checks-10-s), including `python3 -m unittest -v test_analyze_dataset` | Every push; covers the new script |
 | [§4 Docs check](tests.md#4-docs-check) | README, Decisions and logs changed |
 
-- [x] §1 Static checks
-- [x] S1, S2, S3, S11, S13 (automated: Playwright run in Chromium)
-- [ ] S12, S14, S15 and E8 in real Chrome
+- [x] §1 Static checks (2 unit tests pass)
 - [x] §4 Docs check

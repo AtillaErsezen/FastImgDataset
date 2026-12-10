@@ -42,6 +42,28 @@ Building an image dataset by hand (right-click → "Save image as" → pick a fo
 
 Downloads land in `<folder>/<filename>_<counter>.<ext>`, relative to Chrome's configured download location (`chrome://settings/downloads`) — the extension can't choose an arbitrary path, only a subfolder under that root. You can change the default download directory from browser settings. Also make sure **Ask where to save each file** is turned off there, otherwise Chrome will still prompt on every download.
 
+## Analyze your dataset
+
+`analyze_dataset.py` counts the images in each class folder and shows how the dataset is distributed. It needs Python 3 and nothing else.
+
+```bash
+python3 analyze_dataset.py ~/Downloads/my_dataset
+```
+
+```
+Dataset: /home/you/Downloads/my_dataset  (3 classes, 113 images)
+
+class              count   share
+golden_retriever      60   53.1%  ██████████████████████████████
+cat                   41   36.3%  ████████████████████
+red_apple             12   10.6%  ██████
+
+min 12 · max 60 · mean 37.7 · imbalance (max/min) 5.0x
+Chrome duplicates ("name (1).jpg"): 1 in cat
+```
+
+Point it at the folder that holds your class folders. Every subfolder with at least one image counts as a class, so a folder that also holds unrelated downloads will list those too. Set Chrome's download location to a dedicated dataset folder to keep them apart. It counts the files actually on disk, so deleted images and Chrome's `(1)` duplicates are reflected, unlike the extension's counters.
+
 ## How it works
 
 - `content.js` listens for right-clicks on images on any page, and when the extension is active, intercepts the default context menu and locates the clicked image's URL

@@ -11,6 +11,7 @@ List the tests that cover your current change in [related tests.md](related%20te
 | Only docs (`*.md`, `assets/`) | §1 and §4 |
 | Any `.js`, `.html` or `manifest.json` | §1, §2 and §4 (≈5 min) |
 | Naming, counter or download logic (`background.js`) | §1, §2, §3 and §4 |
+| `analyze_dataset.py` | §1 and §4 |
 
 ---
 
@@ -27,11 +28,16 @@ python3 -m json.tool manifest.json > /dev/null && echo "manifest.json OK"
 ```
 
 ```bash
+python3 -m unittest -v test_analyze_dataset
+```
+
+```bash
 git status --short
 ```
 
 - [ ] JS syntax OK
 - [ ] `manifest.json` is valid JSON
+- [ ] `test_analyze_dataset` passes: per-class counts, shares, imbalance, Chrome duplicates; skips non-images, hidden and empty folders
 - [ ] `git status` shows only the files you meant to change. No `.DS_Store`, downloaded test images or secrets.
 - [ ] No leftover `console.log` / `debugger` you didn't mean to ship: `grep -n "console.log\|debugger" *.js`
 
