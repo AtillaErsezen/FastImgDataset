@@ -43,7 +43,7 @@ The **complete history** of FastImgDataset (One-Click Image Downloader). This fi
 
 ## History
 
-### #10 · 2026-12-10 · `—` · Docs
+### #10 · 2026-12-10 · `ed18212` · Docs
 **Added `related-tests.md`.**
 - Lists the tests from `tests.md` that cover the change being worked on; all of them must pass before each push.
 - Rewritten at the start of every change. The first entry covers this docs-only change (§1, §4).

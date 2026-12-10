@@ -22,7 +22,7 @@ Entries: 10 / 30
 
 ---
 
-### 2026-12-10 · `—` · Docs
+### 2026-12-10 · `ed18212` · Docs
 Added `related-tests.md`: the tests from `tests.md` that cover the current change, run before each push. Linked from `tests.md` (D-017).
 
 ### 2026-12-08 · `730b8d0` · Docs
